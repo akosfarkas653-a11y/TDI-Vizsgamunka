@@ -27,15 +27,22 @@ async function handleLogin() {
   errorMessage.value = '';
   successMessage.value = '';
 
-  if (!email.value.trim() || !jelszo.value) {
+  const trimmedIdentifier = email.value.trim();
+
+  if (!trimmedIdentifier || !jelszo.value) {
     errorMessage.value = 'Kérjük, tölts ki minden mezőt!';
     return;
   }
 
+  // Ha e-mail cím (tartalmaz @ jelet), kisbetűssé alakítjuk
+  const normalizedIdentifier = trimmedIdentifier.includes('@')
+    ? trimmedIdentifier.toLowerCase()
+    : trimmedIdentifier;
+
   try {
     isLoading.value = true;
     const result = await authStore.login({
-      email: email.value.trim(),
+      email: normalizedIdentifier,
       jelszo: jelszo.value
     });
 

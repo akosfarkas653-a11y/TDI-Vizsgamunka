@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue';
 import { adminApi } from '@/api/admin.api';
 import LoadingSpinner from '@/components/LoadingSpinner.vue';
+import { validateName, validateEmail, validatePassword } from '@/utils/validation';
 
 const teacherName = ref('');
 const teacherEmail = ref('');
@@ -9,6 +10,37 @@ const teacherPassword = ref('');
 const isSubmitting = ref(false);
 const formError = ref('');
 const formSuccess = ref('');
+
+// Mezőnkénti hibaüzenetek a tanár létrehozásához
+const fieldErrors = ref({
+  name: '',
+  email: '',
+  password: ''
+});
+
+function checkTeacherName() {
+  fieldErrors.value.name = validateName(teacherName.value);
+}
+
+function checkTeacherEmail() {
+  fieldErrors.value.email = validateEmail(teacherEmail.value);
+}
+
+function checkTeacherPassword() {
+  fieldErrors.value.password = validatePassword(teacherPassword.value);
+}
+
+function validateTeacherForm() {
+  checkTeacherName();
+  checkTeacherEmail();
+  checkTeacherPassword();
+
+  return (
+    !fieldErrors.value.name &&
+    !fieldErrors.value.email &&
+    !fieldErrors.value.password
+  );
+}
 
 // Áttekintő számok
 const stats = ref({
@@ -40,28 +72,26 @@ async function handleCreateTeacher() {
   formError.value = '';
   formSuccess.value = '';
 
-  if (!teacherName.value.trim() || !teacherEmail.value.trim() || !teacherPassword.value) {
-    formError.value = 'Minden mező kitöltése kötelező!';
+  if (!validateTeacherForm()) {
     return;
   }
 
-  if (teacherPassword.value.length < 6) {
-    formError.value = 'A jelszónak legalább 6 karakter hosszúnak kell lennie!';
-    return;
-  }
+  const trimmedName = teacherName.value.trim();
+  const normalizedEmail = teacherEmail.value.trim().toLowerCase();
 
   try {
     isSubmitting.value = true;
     await adminApi.createTeacher({
-      nev: teacherName.value.trim(),
-      email: teacherEmail.value.trim().toLowerCase(),
+      nev: trimmedName,
+      email: normalizedEmail,
       jelszo: teacherPassword.value
     });
 
-    formSuccess.value = `Tanár sikeresen létrehozva: ${teacherName.value} (${teacherEmail.value})!`;
+    formSuccess.value = `Tanár sikeresen létrehozva: ${trimmedName} (${normalizedEmail})!`;
     teacherName.value = '';
     teacherEmail.value = '';
     teacherPassword.value = '';
+    fieldErrors.value = { name: '', email: '', password: '' };
     await loadStats();
   } catch (err) {
     formError.value = err.message || 'Hiba történt a tanár fiók létrehozásakor';
@@ -129,7 +159,7 @@ onMounted(() => {
         <span>{{ formError }}</span>
       </div>
 
-      <form @submit.prevent="handleCreateTeacher" class="teacher-form">
+      <form @submit.prevent="handleCreateTeacher" class="teacher-form" novalidate>
         <div class="grid-3 form-fields">
           <div class="form-group">
             <label for="admin-teach-name">Tanár neve</label>
@@ -138,9 +168,13 @@ onMounted(() => {
               v-model="teacherName"
               type="text"
               class="form-control"
+              :class="{ 'form-control--error': fieldErrors.name }"
               placeholder="Pl. Dr. Kovács István"
+              @blur="checkTeacherName"
+              @input="fieldErrors.name && checkTeacherName()"
               required
             />
+            <p v-if="fieldErrors.name" class="field-error">{{ fieldErrors.name }}</p>
           </div>
 
           <div class="form-group">
@@ -150,21 +184,29 @@ onMounted(() => {
               v-model="teacherEmail"
               type="email"
               class="form-control"
+              :class="{ 'form-control--error': fieldErrors.email }"
               placeholder="tanar@iskola.hu"
+              @blur="checkTeacherEmail"
+              @input="fieldErrors.email && checkTeacherEmail()"
               required
             />
+            <p v-if="fieldErrors.email" class="field-error">{{ fieldErrors.email }}</p>
           </div>
 
           <div class="form-group">
-            <label for="admin-teach-pass">Kezdeti jelszó (min. 6 kar.)</label>
+            <label for="admin-teach-pass">Kezdeti jelszó (min. 6 kar., betű és szám)</label>
             <input
               id="admin-teach-pass"
               v-model="teacherPassword"
               type="password"
               class="form-control"
+              :class="{ 'form-control--error': fieldErrors.password }"
               placeholder="••••••••"
+              @blur="checkTeacherPassword"
+              @input="fieldErrors.password && checkTeacherPassword()"
               required
             />
+            <p v-if="fieldErrors.password" class="field-error">{{ fieldErrors.password }}</p>
           </div>
         </div>
 
@@ -246,6 +288,16 @@ onMounted(() => {
 
 .form-fields {
   margin-bottom: 16px;
+}
+
+.form-control--error {
+  border-color: var(--status-cancelled);
+}
+
+.field-error {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--status-cancelled-text);
 }
 
 .form-actions {

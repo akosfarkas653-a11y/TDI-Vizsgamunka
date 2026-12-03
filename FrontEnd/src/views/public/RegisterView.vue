@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
+import { validateName, validateEmail, validatePassword } from '@/utils/validation';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -13,21 +14,57 @@ const jelszoUjra = ref('');
 const errorMessage = ref('');
 const isLoading = ref(false);
 
+// Mezőnkénti hibaüzenetek tárolása
+const fieldErrors = ref({
+  nev: '',
+  email: '',
+  jelszo: '',
+  jelszoUjra: ''
+});
+
+function checkName() {
+  fieldErrors.value.nev = validateName(nev.value);
+}
+
+function checkEmail() {
+  fieldErrors.value.email = validateEmail(email.value);
+}
+
+function checkPassword() {
+  fieldErrors.value.jelszo = validatePassword(jelszo.value);
+  if (jelszoUjra.value) {
+    checkPasswordConfirm();
+  }
+}
+
+function checkPasswordConfirm() {
+  if (!jelszoUjra.value) {
+    fieldErrors.value.jelszoUjra = 'A jelszó megerősítése kötelező.';
+  } else if (jelszo.value !== jelszoUjra.value) {
+    fieldErrors.value.jelszoUjra = 'A két jelszó nem egyezik meg.';
+  } else {
+    fieldErrors.value.jelszoUjra = '';
+  }
+}
+
+function validateAllFields() {
+  checkName();
+  checkEmail();
+  checkPassword();
+  checkPasswordConfirm();
+
+  return (
+    !fieldErrors.value.nev &&
+    !fieldErrors.value.email &&
+    !fieldErrors.value.jelszo &&
+    !fieldErrors.value.jelszoUjra
+  );
+}
+
 async function handleRegister() {
   errorMessage.value = '';
 
-  if (!nev.value.trim() || !email.value.trim() || !jelszo.value || !jelszoUjra.value) {
-    errorMessage.value = 'Minden mező kitöltése kötelező!';
-    return;
-  }
-
-  if (jelszo.value.length < 6) {
-    errorMessage.value = 'A jelszónak legalább 6 karakter hosszúnak kell lennie!';
-    return;
-  }
-
-  if (jelszo.value !== jelszoUjra.value) {
-    errorMessage.value = 'A két jelszó nem egyezik meg!';
+  if (!validateAllFields()) {
     return;
   }
 
@@ -61,7 +98,7 @@ async function handleRegister() {
         {{ errorMessage }}
       </div>
 
-      <form @submit.prevent="handleRegister" class="auth-form">
+      <form @submit.prevent="handleRegister" class="auth-form" novalidate>
         <div class="form-group">
           <label for="reg-name">Teljes név</label>
           <input
@@ -69,9 +106,13 @@ async function handleRegister() {
             v-model="nev"
             type="text"
             class="form-control"
+            :class="{ 'form-control--error': fieldErrors.nev }"
             placeholder="Pl. Kovács Péter"
+            @blur="checkName"
+            @input="fieldErrors.nev && checkName()"
             required
           />
+          <p v-if="fieldErrors.nev" class="field-error">{{ fieldErrors.nev }}</p>
         </div>
 
         <div class="form-group">
@@ -81,23 +122,31 @@ async function handleRegister() {
             v-model="email"
             type="email"
             class="form-control"
+            :class="{ 'form-control--error': fieldErrors.email }"
             placeholder="pelda@email.hu"
             autocomplete="email"
+            @blur="checkEmail"
+            @input="fieldErrors.email && checkEmail()"
             required
           />
+          <p v-if="fieldErrors.email" class="field-error">{{ fieldErrors.email }}</p>
         </div>
 
         <div class="form-group">
-          <label for="reg-password">Jelszó (legalább 6 karakter)</label>
+          <label for="reg-password">Jelszó (legalább 6 karakter, betű és szám)</label>
           <input
             id="reg-password"
             v-model="jelszo"
             type="password"
             class="form-control"
+            :class="{ 'form-control--error': fieldErrors.jelszo }"
             placeholder="••••••••"
             autocomplete="new-password"
+            @blur="checkPassword"
+            @input="fieldErrors.jelszo && checkPassword()"
             required
           />
+          <p v-if="fieldErrors.jelszo" class="field-error">{{ fieldErrors.jelszo }}</p>
         </div>
 
         <div class="form-group">
@@ -107,10 +156,14 @@ async function handleRegister() {
             v-model="jelszoUjra"
             type="password"
             class="form-control"
+            :class="{ 'form-control--error': fieldErrors.jelszoUjra }"
             placeholder="••••••••"
             autocomplete="new-password"
+            @blur="checkPasswordConfirm"
+            @input="fieldErrors.jelszoUjra && checkPasswordConfirm()"
             required
           />
+          <p v-if="fieldErrors.jelszoUjra" class="field-error">{{ fieldErrors.jelszoUjra }}</p>
         </div>
 
         <button type="submit" class="btn btn-primary btn-submit" :disabled="isLoading">
@@ -163,6 +216,16 @@ async function handleRegister() {
   font-size: 14px;
   color: var(--color-text-secondary);
   margin-top: 6px;
+}
+
+.form-control--error {
+  border-color: var(--status-cancelled);
+}
+
+.field-error {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--status-cancelled-text);
 }
 
 .btn-submit {
