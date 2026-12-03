@@ -7,34 +7,77 @@ const adminRepository = require('../repositories/admin.repository');
 
 const SALT_ROUNDS = 10;
 
+// Kozos bemeneti ellenorzo szabalyok
+const NAME_REGEX = /^[\p{L} '.-]+$/u;
+const EMAIL_REGEX = /^[a-z0-9_%+-](?:\.?[a-z0-9_%+-])*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/;
+
+// Segedfuggveny: Regisztracios / felhasznalo letrehozasi adatok ellenorzese es normalizalasa
+const validateCreateUserInput = ({ nev, email, jelszo } = {}) => {
+  if (!nev || !email || !jelszo) {
+    throw new Error('Minden mezo kitoltese kotelezo (nev, email, jelszo)!');
+  }
+
+  if (typeof nev !== 'string') {
+    throw new Error('A nev csak szoveg lehet!');
+  }
+  const normalizedName = nev.trim().replace(/\s+/g, ' ');
+  if (!normalizedName) {
+    throw new Error('Minden mezo kitoltese kotelezo (nev, email, jelszo)!');
+  }
+  if (normalizedName.length < 2 || normalizedName.length > 100) {
+    throw new Error('A nev hossza 2 es 100 karakter kozott lehet!');
+  }
+  if (!NAME_REGEX.test(normalizedName)) {
+    throw new Error('A nev csak betuket, szokozt, kotojelet, aposztrofot es pontot tartalmazhat!');
+  }
+
+  if (typeof email !== 'string') {
+    throw new Error('Ervenytelen email formatum!');
+  }
+  const normalizedEmail = email.trim().toLowerCase();
+  if (!normalizedEmail) {
+    throw new Error('Minden mezo kitoltese kotelezo (nev, email, jelszo)!');
+  }
+  if (normalizedEmail.length > 100 || !EMAIL_REGEX.test(normalizedEmail)) {
+    throw new Error('Ervenytelen email formatum!');
+  }
+
+  if (typeof jelszo !== 'string') {
+    throw new Error('A jelszo csak szoveg lehet!');
+  }
+  if (jelszo.length < 6) {
+    throw new Error('A jelszonak legalabb 6 karakter hosszunak kell lennie!');
+  }
+  if (jelszo.length > 72) {
+    throw new Error('A jelszo legfeljebb 72 karakter hosszu lehet!');
+  }
+  if (!/\p{L}/u.test(jelszo) || !/\d/.test(jelszo)) {
+    throw new Error('A jelszonak tartalmaznia kell legalabb egy betut es egy szamot!');
+  }
+
+  return {
+    nev: normalizedName,
+    email: normalizedEmail,
+    jelszo
+  };
+};
+
 // Segedfuggveny: Email egyediseg ellenorzese mindket felhasznaloi tablaban
 const checkEmailUnique = async (email) => {
-  const existingStudent = await studentRepository.findByEmail(email);
+  const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+  const existingStudent = await studentRepository.findByEmail(normalizedEmail);
   if (existingStudent) {
     throw new Error('Ez az email cim mar regisztralva van!');
   }
-  const existingTeacher = await teacherRepository.findByEmail(email);
+  const existingTeacher = await teacherRepository.findByEmail(normalizedEmail);
   if (existingTeacher) {
     throw new Error('Ez az email cim mar regisztralva van!');
   }
 };
 
 // Diak regisztracio (mindig diakot hoz letre)
-const register = async ({ nev, email, jelszo }) => {
-  if (!nev || !email || !jelszo) {
-    throw new Error('Minden mezo kitoltese kotelezo (nev, email, jelszo)!');
-  }
-
-  // Egyszeru email formatum ellenorzes
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailRegex.test(email)) {
-    throw new Error('Ervenytelen email formatum!');
-  }
-
-  // Jelszo minimalis hossza
-  if (jelszo.length < 6) {
-    throw new Error('A jelszonak legalabb 6 karakter hosszunak kell lennie!');
-  }
+const register = async (input = {}) => {
+  const { nev, email, jelszo } = validateCreateUserInput(input);
 
   // Email egyediseg ellenorzese mindket tablaban (torolt fiok is foglaltnak szamit)
   await checkEmailUnique(email);
@@ -42,8 +85,8 @@ const register = async ({ nev, email, jelszo }) => {
   const hashedPassword = await bcrypt.hash(jelszo, SALT_ROUNDS);
 
   const student = await studentRepository.create({
-    diak_nev: nev.trim(),
-    diak_email: email.trim().toLowerCase(),
+    diak_nev: nev,
+    diak_email: email,
     diak_jelszo: hashedPassword,
     deleted: 0
   });
@@ -57,12 +100,16 @@ const register = async ({ nev, email, jelszo }) => {
 };
 
 // Bejelentkezes (egyetlen bejelentkezo urlap)
-const login = async ({ email, jelszo }) => {
-  if (!email || !jelszo) {
+const login = async ({ email, jelszo } = {}) => {
+  if (typeof email !== 'string' || typeof jelszo !== 'string') {
     throw new Error('Hibas belepesi adatok');
   }
 
   const identifier = email.trim();
+  if (!identifier || jelszo.length === 0) {
+    throw new Error('Hibas belepesi adatok');
+  }
+
   let foundUser = null;
   let role = null;
   let userId = null;
@@ -71,8 +118,9 @@ const login = async ({ email, jelszo }) => {
   let storedHash = null;
 
   if (identifier.includes('@')) {
+    const normalizedEmail = identifier.toLowerCase();
     // Diak vagy tanar keresese
-    const student = await studentRepository.findByEmail(identifier.toLowerCase());
+    const student = await studentRepository.findAuthByEmail(normalizedEmail);
     if (student) {
       if (student.deleted === 1) {
         throw new Error('Hibas belepesi adatok');
@@ -84,7 +132,7 @@ const login = async ({ email, jelszo }) => {
       userEmail = student.diak_email;
       storedHash = student.diak_jelszo;
     } else {
-      const teacher = await teacherRepository.findByEmail(identifier.toLowerCase());
+      const teacher = await teacherRepository.findAuthByEmail(normalizedEmail);
       if (teacher) {
         if (teacher.deleted === 1) {
           throw new Error('Hibas belepesi adatok');
@@ -99,7 +147,7 @@ const login = async ({ email, jelszo }) => {
     }
   } else {
     // Admin keresese nev alapjan
-    const admin = await adminRepository.findByName(identifier);
+    const admin = await adminRepository.findAuthByName(identifier);
     if (admin) {
       foundUser = admin;
       role = 'admin';
@@ -133,6 +181,7 @@ const login = async ({ email, jelszo }) => {
 };
 
 module.exports = {
+  validateCreateUserInput,
   checkEmailUnique,
   register,
   login

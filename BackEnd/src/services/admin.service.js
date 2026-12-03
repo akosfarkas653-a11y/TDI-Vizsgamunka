@@ -3,7 +3,7 @@ const teacherRepository = require('../repositories/teacher.repository');
 const studentRepository = require('../repositories/student.repository');
 const lessonRepository = require('../repositories/lesson.repository');
 const notificationRepository = require('../repositories/notification.repository');
-const { checkEmailUnique } = require('./auth.service');
+const { checkEmailUnique, validateCreateUserInput } = require('./auth.service');
 const STATUS = require('../config/lessonStatus');
 
 const SALT_ROUNDS = 10;
@@ -15,27 +15,16 @@ const formatDateTime = (date) => {
 };
 
 // Tanar fiok letrehozasa (Admin)
-const createTeacher = async ({ nev, email, jelszo }) => {
-  if (!nev || !email || !jelszo) {
-    throw new Error('Minden mezo kitoltese kotelezo (nev, email, jelszo)!');
-  }
-
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailRegex.test(email)) {
-    throw new Error('Ervenytelen email formatum!');
-  }
-
-  if (jelszo.length < 6) {
-    throw new Error('A jelszonak legalabb 6 karakter hosszunak kell lennie!');
-  }
+const createTeacher = async (input = {}) => {
+  const { nev, email, jelszo } = validateCreateUserInput(input);
 
   await checkEmailUnique(email);
 
   const hashedPassword = await bcrypt.hash(jelszo, SALT_ROUNDS);
 
   const teacher = await teacherRepository.create({
-    tanar_nev: nev.trim(),
-    tanar_email: email.trim().toLowerCase(),
+    tanar_nev: nev,
+    tanar_email: email,
     tanar_jelszo: hashedPassword,
     deleted: 0
   });

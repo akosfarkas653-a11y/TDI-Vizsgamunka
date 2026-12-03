@@ -3,20 +3,37 @@ const Student = require('../models/Student');
 // Diak adattar (Repository)
 const studentRepository = {
   findById: async (id) => {
-    return await Student.findByPk(id);
+    return await Student.findByPk(id, {
+      attributes: { exclude: ['diak_jelszo'] }
+    });
   },
 
   findByEmail: async (email) => {
-    // Visszaadja a sort torolt allapotban is; a service vizsgalja a flaget
+    // Visszaadja a sort torolt allapotban is jelszo hash nelkul; a service vizsgalja a flaget
+    return await Student.findOne({
+      where: { diak_email: email },
+      attributes: { exclude: ['diak_jelszo'] }
+    });
+  },
+
+  findAuthByEmail: async (email) => {
+    // Csak belepeshez (tartalmazza a jelszo hasht)
     return await Student.findOne({ where: { diak_email: email } });
   },
 
   findAll: async () => {
-    return await Student.findAll({ order: [['diak_ID', 'ASC']] });
+    return await Student.findAll({
+      attributes: { exclude: ['diak_jelszo'] },
+      order: [['diak_ID', 'ASC']]
+    });
   },
 
   findAllActive: async () => {
-    return await Student.findAll({ where: { deleted: 0 }, order: [['diak_ID', 'ASC']] });
+    return await Student.findAll({
+      where: { deleted: 0 },
+      attributes: { exclude: ['diak_jelszo'] },
+      order: [['diak_ID', 'ASC']]
+    });
   },
 
   create: async (data) => {
