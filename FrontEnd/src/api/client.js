@@ -47,7 +47,7 @@ apiClient.interceptors.response.use(
 
     const serverMessage =
       !error.response || isProxyUnreachable
-        ? 'A szerver nem érhető el. Ellenőrizd, hogy a backend fut-e (http://localhost:3021).'
+        ? 'A szerver nem érhető el. Ellenőrizd, hogy a backend fut-e (http://localhost:3000).'
         : error.response?.data?.error ||
           error.response?.data?.message ||
           error.message ||
