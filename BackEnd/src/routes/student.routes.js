@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const studentController = require('../controllers/student.controller');
 const { verifyToken, checkRole } = require('../middlewares/auth.middleware');
+const { validateLessonIdBody, validateIdParam } = require('../middlewares/validate.middleware');
 
 // Minden diak vegpont vedett (token + student szerepkor)
 router.use(verifyToken, checkRole('student'));
@@ -10,13 +11,13 @@ router.use(verifyToken, checkRole('student'));
 router.get('/lessons', studentController.getLessons);
 
 // Ora lefoglalasa
-router.post('/book', studentController.bookLesson);
+router.post('/book', validateLessonIdBody, studentController.bookLesson);
 
 // Diak sajat orai
 router.get('/my-bookings', studentController.getMyBookings);
 
 // Foglalas lemondasa
-router.put('/bookings/:lessonId/cancel', studentController.cancelBooking);
+router.put('/bookings/:lessonId/cancel', validateIdParam('lessonId'), studentController.cancelBooking);
 
 // Diak profil soft delete
 router.delete('/profile', studentController.deleteProfile);

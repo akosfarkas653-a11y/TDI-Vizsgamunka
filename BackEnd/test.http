@@ -2,7 +2,7 @@
 ### TDI (Tanár-Diák-Interface) - REST Client Manuális Tesztfájl
 ### ==============================================================================
 ### HASZNÁLATI ÚTMUTATÓ:
-### 1. Indítsd el a backend szervert (npm start a BackEnd mappában, port: 3000).
+### 1. Indítsd el a backend szervert (npm start a BackEnd mappában, port: 3021).
 ### 2. Először a 2. SZEKCIÓBAN lévő bejelentkezési kéréseket (loginAdmin, loginStudent,
 ###    loginTeacher) futtasd le! A tesztkörnyezet automatikusan kinyeri és változókba
 ###    menti a kapott JWT tokeneket.
@@ -39,15 +39,15 @@
 
 ### Rendszer állapot ellenőrzése token nélkül (GET /api/health) (200 OK)
 # Kapcsolódó: Rendszer-ellenőrzés / infrastruktúra
-GET http://localhost:3000/api/health
+GET http://localhost:3021/api/health
 
 ### Publikus szűrők lekérdezése token nélkül (GET /api/public/filters) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L40 (Publikus 2. pont: Combobox szűrők tantárgyakra és tanárokra)
-GET http://localhost:3000/api/public/filters
+GET http://localhost:3021/api/public/filters
 
 ### Nem létező gyökér végpont lekérdezése (várhatóan 404 Hiba)
 # Kapcsolódó: Globális hibakezelés
-GET http://localhost:3000/
+GET http://localhost:3021/
 
 
 ### ==============================================================================
@@ -56,7 +56,7 @@ GET http://localhost:3000/
 
 ### Új diák regisztrációja érvényes adatokkal (POST /api/auth/register) (201 Created)
 # Kapcsolódó UserStory: Documents/UserStory.md #L39 (Publikus 1. pont: Diák regisztráció)
-POST http://localhost:3000/api/auth/register
+POST http://localhost:3021/api/auth/register
 Content-Type: application/json
 
 {
@@ -67,7 +67,7 @@ Content-Type: application/json
 
 ### Diák regisztrációja extra role mezővel (POST /api/auth/register) (201 Created)
 # Kapcsolódó UserStory: Documents/UserStory.md #L39 (Publikus 1. pont: Diák regisztráció jogosultságvédelem)
-POST http://localhost:3000/api/auth/register
+POST http://localhost:3021/api/auth/register
 Content-Type: application/json
 
 {
@@ -79,7 +79,7 @@ Content-Type: application/json
 
 ### Diák regisztrációja már létező diák e-maillel (várhatóan 400 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L39 (Publikus 1. pont: Diák regisztráció duplikáció ellenőrzés)
-POST http://localhost:3000/api/auth/register
+POST http://localhost:3021/api/auth/register
 Content-Type: application/json
 
 {
@@ -90,7 +90,7 @@ Content-Type: application/json
 
 ### Diák regisztrációja már létező tanár e-maillel (várhatóan 400 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L39 (Publikus 1. pont: Diák regisztráció ütközés ellenőrzés)
-POST http://localhost:3000/api/auth/register
+POST http://localhost:3021/api/auth/register
 Content-Type: application/json
 
 {
@@ -101,7 +101,7 @@ Content-Type: application/json
 
 ### Diák regisztrációja túl rövid jelszóval (várhatóan 400 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L39 (Publikus 1. pont: Diák regisztráció jelszó validáció)
-POST http://localhost:3000/api/auth/register
+POST http://localhost:3021/api/auth/register
 Content-Type: application/json
 
 {
@@ -112,7 +112,7 @@ Content-Type: application/json
 
 ### Diák regisztrációja hibás e-mail formátummal (várhatóan 400 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L39 (Publikus 1. pont: Diák regisztráció formátum validáció)
-POST http://localhost:3000/api/auth/register
+POST http://localhost:3021/api/auth/register
 Content-Type: application/json
 
 {
@@ -121,10 +121,119 @@ Content-Type: application/json
   "jelszo": "password123"
 }
 
+### Diák regisztrációja számjegyet tartalmazó névvel (várhatóan 400 Hiba)
+POST http://localhost:3021/api/auth/register
+Content-Type: application/json
+
+{
+  "nev": "Teszt Elek 2",
+  "email": "szam.nev@example.com",
+  "jelszo": "password123"
+}
+
+### Diák regisztrációja szám típusú névvel (várhatóan 400 Hiba)
+POST http://localhost:3021/api/auth/register
+Content-Type: application/json
+
+{
+  "nev": 12345,
+  "email": "szamtipus.nev@example.com",
+  "jelszo": "password123"
+}
+
+### Diák regisztrációja érvénytelen e-maillel: nem-email (várhatóan 400 Hiba)
+POST http://localhost:3021/api/auth/register
+Content-Type: application/json
+
+{
+  "nev": "Teszt Diák",
+  "email": "nem-email",
+  "jelszo": "password123"
+}
+
+### Diák regisztrációja érvénytelen e-maillel: teszt@ (várhatóan 400 Hiba)
+POST http://localhost:3021/api/auth/register
+Content-Type: application/json
+
+{
+  "nev": "Teszt Diák",
+  "email": "teszt@",
+  "jelszo": "password123"
+}
+
+### Diák regisztrációja érvénytelen e-maillel: teszt@valami (várhatóan 400 Hiba)
+POST http://localhost:3021/api/auth/register
+Content-Type: application/json
+
+{
+  "nev": "Teszt Diák",
+  "email": "teszt@valami",
+  "jelszo": "password123"
+}
+
+### Diák regisztrációja érvénytelen e-maillel: a..b@x.hu (várhatóan 400 Hiba)
+POST http://localhost:3021/api/auth/register
+Content-Type: application/json
+
+{
+  "nev": "Teszt Diák",
+  "email": "a..b@x.hu",
+  "jelszo": "password123"
+}
+
+### Diák regisztrációja számjegy nélküli jelszóval (várhatóan 400 Hiba)
+POST http://localhost:3021/api/auth/register
+Content-Type: application/json
+
+{
+  "nev": "Teszt Diák",
+  "email": "csakszoveg@example.com",
+  "jelszo": "csakbetukbolall"
+}
+
+### Diák regisztrációja betű nélküli jelszóval (várhatóan 400 Hiba)
+POST http://localhost:3021/api/auth/register
+Content-Type: application/json
+
+{
+  "nev": "Teszt Diák",
+  "email": "csakszam@example.com",
+  "jelszo": "12345678"
+}
+
+### Diák regisztrációja 72 karakternél hosszabb jelszóval (várhatóan 400 Hiba)
+POST http://localhost:3021/api/auth/register
+Content-Type: application/json
+
+{
+  "nev": "Teszt Diák",
+  "email": "hosszujelszo@example.com",
+  "jelszo": "a1234567890123456789012345678901234567890123456789012345678901234567890123"
+}
+
+### Diák regisztrációja NAGYBETŰS e-mail címmel (POST /api/auth/register) (201 Created)
+POST http://localhost:3021/api/auth/register
+Content-Type: application/json
+
+{
+  "nev": "Nagybetűs Diák",
+  "email": "NAGYBETUS.DIAK@EXAMPLE.COM",
+  "jelszo": "password123"
+}
+
+### Bejelentkezés a nagybetűvel regisztrált diák kisbetűs e-mail címével (POST /api/auth/login) (200 OK)
+POST http://localhost:3021/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "nagybetus.diak@example.com",
+  "jelszo": "password123"
+}
+
 ### Bejelentkezés adminisztrátorként (POST /api/auth/login) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L28 (Admin 1. pont: Belép)
 # @name loginAdmin
-POST http://localhost:3000/api/auth/login
+POST http://localhost:3021/api/auth/login
 Content-Type: application/json
 
 {
@@ -135,7 +244,7 @@ Content-Type: application/json
 ### Bejelentkezés diákként (POST /api/auth/login) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L3 (Diák 1. pont: Belép)
 # @name loginStudent
-POST http://localhost:3000/api/auth/login
+POST http://localhost:3021/api/auth/login
 Content-Type: application/json
 
 {
@@ -146,7 +255,7 @@ Content-Type: application/json
 ### Bejelentkezés tanárként (POST /api/auth/login) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L16 (Tanár 1. pont: Belép)
 # @name loginTeacher
-POST http://localhost:3000/api/auth/login
+POST http://localhost:3021/api/auth/login
 Content-Type: application/json
 
 {
@@ -156,7 +265,7 @@ Content-Type: application/json
 
 ### Bejelentkezési kísérlet hibás jelszóval (várhatóan 401 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L3, #L16, #L28 (Belépési hibakezelés: Hibás jelszó)
-POST http://localhost:3000/api/auth/login
+POST http://localhost:3021/api/auth/login
 Content-Type: application/json
 
 {
@@ -166,7 +275,7 @@ Content-Type: application/json
 
 ### Bejelentkezési kísérlet nem létező felhasználóval (várhatóan 401 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L3, #L16, #L28 (Belépési hibakezelés: Ismeretlen felhasználó)
-POST http://localhost:3000/api/auth/login
+POST http://localhost:3021/api/auth/login
 Content-Type: application/json
 
 {
@@ -174,10 +283,28 @@ Content-Type: application/json
   "jelszo": "password123"
 }
 
+### Bejelentkezési kísérlet üres e-mail mezővel (várhatóan 400 Hiba)
+POST http://localhost:3021/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "",
+  "jelszo": "password123"
+}
+
+### Bejelentkezési kísérlet üres jelszóval (várhatóan 400 Hiba)
+POST http://localhost:3021/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "nagy.anna@example.com",
+  "jelszo": ""
+}
+
 ### Bejelentkezés üzenetküldés teszteléshez - Diák (Nagy Anna / password123)
 # Kapcsolódó UserStory: Documents/UserStory.md #L11 (Diák 9. pont: Üzenetküldés teszt előkészítése)
 # @name loginMsgStudent
-POST http://localhost:3000/api/auth/login
+POST http://localhost:3021/api/auth/login
 Content-Type: application/json
 
 {
@@ -188,7 +315,7 @@ Content-Type: application/json
 ### Bejelentkezés üzenetküldés teszteléshez - Tanár (Kovács István / password123)
 # Kapcsolódó UserStory: Documents/UserStory.md #L23 (Tanár 8. pont: Üzenetküldés teszt előkészítése)
 # @name loginMsgTeacher
-POST http://localhost:3000/api/auth/login
+POST http://localhost:3021/api/auth/login
 Content-Type: application/json
 
 {
@@ -199,7 +326,7 @@ Content-Type: application/json
 ### Bejelentkezés üzenetküldés teszteléshez - Kívülálló diák (Szabó Bence / password123)
 # Kapcsolódó UserStory: Documents/UserStory.md #L11 (Diák 9. pont: Jogosulatlan üzenetküldő teszt)
 # @name loginOtherStudent
-POST http://localhost:3000/api/auth/login
+POST http://localhost:3021/api/auth/login
 Content-Type: application/json
 
 {
@@ -210,7 +337,7 @@ Content-Type: application/json
 ### Bejelentkezés üzenetküldés teszteléshez - Lemondott óra diákja (Németh Gábor / password123)
 # Kapcsolódó UserStory: Documents/UserStory.md #L11 (Diák 9. pont: Lemondott óra üzenetküldő teszt)
 # @name loginCancelledStudent
-POST http://localhost:3000/api/auth/login
+POST http://localhost:3021/api/auth/login
 Content-Type: application/json
 
 {
@@ -225,7 +352,7 @@ Content-Type: application/json
 
 ### Új tanár létrehozása ADMIN tokennel (POST /api/admin/teachers) (201 Created)
 # Kapcsolódó UserStory: Documents/UserStory.md #L29 (Admin 2. pont: Tanár fiókot hoz létre)
-POST http://localhost:3000/api/admin/teachers
+POST http://localhost:3021/api/admin/teachers
 Authorization: Bearer {{ADMINTOKEN}}
 Content-Type: application/json
 
@@ -237,7 +364,7 @@ Content-Type: application/json
 
 ### Új tanár létrehozása már létező diák e-maillel (várhatóan 400 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L29 (Admin 2. pont: Tanár létrehozás ütközés ellenőrzés)
-POST http://localhost:3000/api/admin/teachers
+POST http://localhost:3021/api/admin/teachers
 Authorization: Bearer {{ADMINTOKEN}}
 Content-Type: application/json
 
@@ -247,67 +374,93 @@ Content-Type: application/json
   "jelszo": "password123"
 }
 
+### Új tanár létrehozása számjegyet tartalmazó névvel (várhatóan 400 Hiba)
+POST http://localhost:3021/api/admin/teachers
+Authorization: Bearer {{ADMINTOKEN}}
+Content-Type: application/json
+
+{
+  "nev": "Tanár 3",
+  "email": "tanar.harom@example.com",
+  "jelszo": "password123"
+}
+
+### Új tanár létrehozása érvénytelen e-mail címmel (várhatóan 400 Hiba)
+POST http://localhost:3021/api/admin/teachers
+Authorization: Bearer {{ADMINTOKEN}}
+Content-Type: application/json
+
+{
+  "nev": "Hibás Email Tanár",
+  "email": "hibas-email",
+  "jelszo": "password123"
+}
+
 ### Aktív tanárok listázása ADMIN tokennel (GET /api/admin/teachers) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L30 (Admin 3. pont: Listázza a tanárokat)
-GET http://localhost:3000/api/admin/teachers
+GET http://localhost:3021/api/admin/teachers
 Authorization: Bearer {{ADMINTOKEN}}
 
 ### Összes tanár listázása inaktívakkal együtt ADMIN tokennel (GET /api/admin/teachers?includeDeleted=true) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L30, #L31 (Admin 3. és 4. pont: Inaktív tanárok listázása)
-GET http://localhost:3000/api/admin/teachers?includeDeleted=true
+GET http://localhost:3021/api/admin/teachers?includeDeleted=true
 Authorization: Bearer {{ADMINTOKEN}}
 
 ### Aktív diákok listázása ADMIN tokennel (GET /api/admin/students) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L30 (Admin 3. pont: Listázza a diákokat)
-GET http://localhost:3000/api/admin/students
+GET http://localhost:3021/api/admin/students
 Authorization: Bearer {{ADMINTOKEN}}
 
 ### Összes diák listázása inaktívakkal együtt ADMIN tokennel (GET /api/admin/students?includeDeleted=true) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L30, #L32 (Admin 3. és 5. pont: Inaktív diákok listázása)
-GET http://localhost:3000/api/admin/students?includeDeleted=true
+GET http://localhost:3021/api/admin/students?includeDeleted=true
 Authorization: Bearer {{ADMINTOKEN}}
 
 ### Foglalt és jóváhagyott órák lekérdezése ADMIN tokennel (GET /api/admin/lessons) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L30 (Admin 3. pont: Listázza a foglalt órákat)
-GET http://localhost:3000/api/admin/lessons
+GET http://localhost:3021/api/admin/lessons
 Authorization: Bearer {{ADMINTOKEN}}
 
 ### Tanár részletes áttekintése ADMIN tokennel (GET /api/admin/teachers/{{teacherId}}/overview) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L33 (Admin 6. pont: Tanár óraszámai és óralistája)
-GET http://localhost:3000/api/admin/teachers/{{teacherId}}/overview
+GET http://localhost:3021/api/admin/teachers/{{teacherId}}/overview
 Authorization: Bearer {{ADMINTOKEN}}
 
 ### Diák részletes áttekintése ADMIN tokennel (GET /api/admin/students/{{studentId}}/overview) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L33 (Admin 6. pont: Diák óraszámai és foglalásai)
-GET http://localhost:3000/api/admin/students/{{studentId}}/overview
+GET http://localhost:3021/api/admin/students/{{studentId}}/overview
 Authorization: Bearer {{ADMINTOKEN}}
 
 ### Nem létező tanár áttekintése ADMIN tokennel (várhatóan 404 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L33 (Admin 6. pont: Nem létező tanár hibakezelés)
-GET http://localhost:3000/api/admin/teachers/9999/overview
+GET http://localhost:3021/api/admin/teachers/9999/overview
+Authorization: Bearer {{ADMINTOKEN}}
+
+### Nem numerikus tanár azonosító az URL-ben ADMIN tokennel (várhatóan 400 Hiba)
+GET http://localhost:3021/api/admin/teachers/abc/overview
 Authorization: Bearer {{ADMINTOKEN}}
 
 ### Tanárok listázása token NÉLKÜL (várhatóan 401 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L28 (Admin jogosultságvédelem)
-GET http://localhost:3000/api/admin/teachers
+GET http://localhost:3021/api/admin/teachers
 
-### Admin végpont hívása DIÁK tokennel (várhatóan 403 Hiba)
+### Tanárok listázása DIÁK tokennel (várhatóan 403 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L28 (Admin szerepkörvédelem)
-GET http://localhost:3000/api/admin/teachers
+GET http://localhost:3021/api/admin/teachers
 Authorization: Bearer {{STUDENTTOKEN}}
 
 ### Rendszerszintű statisztika lekérdezése ADMIN tokennel (GET /api/admin/stats) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L34 (Admin 7. pont: Rendszerszintű statisztikák)
-GET http://localhost:3000/api/admin/stats
+GET http://localhost:3021/api/admin/stats
 Authorization: Bearer {{ADMINTOKEN}}
 
 ### Rendszerszintű statisztika lekérdezése token NÉLKÜL (várhatóan 401 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L28, #L34 (Admin statisztika jogosultságvédelem)
-GET http://localhost:3000/api/admin/stats
+GET http://localhost:3021/api/admin/stats
 
 ### Rendszerszintű statisztika lekérdezése DIÁK tokennel (várhatóan 403 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L28, #L34 (Admin statisztika szerepkörvédelem)
-GET http://localhost:3000/api/admin/stats
+GET http://localhost:3021/api/admin/stats
 Authorization: Bearer {{STUDENTTOKEN}}
 
 
@@ -317,7 +470,7 @@ Authorization: Bearer {{STUDENTTOKEN}}
 
 ### Új óra meghirdetése tanárként - Matematika (POST /api/teacher/lessons) (201 Created)
 # Kapcsolódó UserStory: Documents/UserStory.md #L17 (Tanár 2. pont: Szabad órákat/időpontokat hirdet meg)
-POST http://localhost:3000/api/teacher/lessons
+POST http://localhost:3021/api/teacher/lessons
 Authorization: Bearer {{TEACHERTOKEN}}
 Content-Type: application/json
 
@@ -328,7 +481,7 @@ Content-Type: application/json
 
 ### Új óra meghirdetése tanárként - Fizika (POST /api/teacher/lessons) (201 Created)
 # Kapcsolódó UserStory: Documents/UserStory.md #L17 (Tanár 2. pont: Szabad órákat/időpontokat hirdet meg)
-POST http://localhost:3000/api/teacher/lessons
+POST http://localhost:3021/api/teacher/lessons
 Authorization: Bearer {{TEACHERTOKEN}}
 Content-Type: application/json
 
@@ -339,7 +492,7 @@ Content-Type: application/json
 
 ### Új óra meghirdetése hiányzó tantárggyal tanárként (várhatóan 400 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L17 (Tanár 2. pont: Hiányzó tantárgy hibakezelés)
-POST http://localhost:3000/api/teacher/lessons
+POST http://localhost:3021/api/teacher/lessons
 Authorization: Bearer {{TEACHERTOKEN}}
 Content-Type: application/json
 
@@ -349,7 +502,7 @@ Content-Type: application/json
 
 ### Új óra meghirdetése érvénytelen dátummal tanárként (várhatóan 400 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L17 (Tanár 2. pont: Érvénytelen dátum hibakezelés)
-POST http://localhost:3000/api/teacher/lessons
+POST http://localhost:3021/api/teacher/lessons
 Authorization: Bearer {{TEACHERTOKEN}}
 Content-Type: application/json
 
@@ -360,33 +513,33 @@ Content-Type: application/json
 
 ### Saját meghirdetett órák listázása tanárként (GET /api/teacher/lessons) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L18 (Tanár 3. pont: Dashboardján megnézi a foglalásokat)
-GET http://localhost:3000/api/teacher/lessons
+GET http://localhost:3021/api/teacher/lessons
 Authorization: Bearer {{TEACHERTOKEN}}
 
 ### Saját statisztika lekérdezése tanárként (GET /api/teacher/stats) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L22 (Tanár 7. pont: Kimutatást néz meg a profiljáról)
-GET http://localhost:3000/api/teacher/stats
+GET http://localhost:3021/api/teacher/stats
 Authorization: Bearer {{TEACHERTOKEN}}
 
 # Tipp: a @lessonId egy olyan óra ID-ja legyen, amely 'foglalt' státuszban van
 ### Foglalt óra jóváhagyása tanárként (PUT /api/teacher/lessons/{{lessonId}}/approve) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L19 (Tanár 4. pont: Jóváhagyja a diák foglalását)
-PUT http://localhost:3000/api/teacher/lessons/{{lessonId}}/approve
+PUT http://localhost:3021/api/teacher/lessons/{{lessonId}}/approve
 Authorization: Bearer {{TEACHERTOKEN}}
 
 ### Nem létező óra jóváhagyása tanárként (várhatóan 400 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L19 (Tanár 4. pont: Jóváhagyás hibakezelése)
-PUT http://localhost:3000/api/teacher/lessons/9999/approve
+PUT http://localhost:3021/api/teacher/lessons/9999/approve
 Authorization: Bearer {{TEACHERTOKEN}}
 
 ### Saját óra lemondása tanárként (PUT /api/teacher/lessons/{{lessonId}}/cancel) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L20 (Tanár 5. pont: Töröl/lemond egy órát, diák értesül)
-PUT http://localhost:3000/api/teacher/lessons/{{lessonId}}/cancel
+PUT http://localhost:3021/api/teacher/lessons/{{lessonId}}/cancel
 Authorization: Bearer {{TEACHERTOKEN}}
 
 ### Tanári órák listázása DIÁK tokennel (várhatóan 403 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L16 (Tanári felület jogosultságvédelem)
-GET http://localhost:3000/api/teacher/lessons
+GET http://localhost:3021/api/teacher/lessons
 Authorization: Bearer {{STUDENTTOKEN}}
 
 
@@ -396,28 +549,28 @@ Authorization: Bearer {{STUDENTTOKEN}}
 
 ### Összes szabad óra listázása diákként (GET /api/student/lessons) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L4 (Diák 2. pont: Főoldalon látja a még szabad órákat)
-GET http://localhost:3000/api/student/lessons
+GET http://localhost:3021/api/student/lessons
 Authorization: Bearer {{STUDENTTOKEN}}
 
 ### Szabad órák szűrése tanárra diákként (GET /api/student/lessons?teacher=Kovacs) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L5 (Diák 3. pont: Külön keres tanárra)
-GET http://localhost:3000/api/student/lessons?teacher=Kovacs
+GET http://localhost:3021/api/student/lessons?teacher=Kovacs
 Authorization: Bearer {{STUDENTTOKEN}}
 
 ### Szabad órák szűrése tantárgyra diákként (GET /api/student/lessons?subject=Matematika) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L5 (Diák 3. pont: Külön keres tantárgyra)
-GET http://localhost:3000/api/student/lessons?subject=Matematika
+GET http://localhost:3021/api/student/lessons?subject=Matematika
 Authorization: Bearer {{STUDENTTOKEN}}
 
 ### Szabad órák összetett szűrése diákként (GET /api/student/lessons?teacher=Kovacs&subject=Matematika) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L5 (Diák 3. pont: Keresés tanárra és tantárgyra)
-GET http://localhost:3000/api/student/lessons?teacher=Kovacs&subject=Matematika
+GET http://localhost:3021/api/student/lessons?teacher=Kovacs&subject=Matematika
 Authorization: Bearer {{STUDENTTOKEN}}
 
 # Tipp: a @lessonId egy szabad státuszú óra ID-ja legyen
 ### Szabad óra lefoglalása diákként (POST /api/student/book) (201 Created)
 # Kapcsolódó UserStory: Documents/UserStory.md #L6 (Diák 4. pont: Lefoglal egy órát, állapota függőben lesz)
-POST http://localhost:3000/api/student/book
+POST http://localhost:3021/api/student/book
 Authorization: Bearer {{STUDENTTOKEN}}
 Content-Type: application/json
 
@@ -427,7 +580,7 @@ Content-Type: application/json
 
 ### Már lefoglalt óra újrafoglalása diákként (várhatóan 400 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L6 (Diák 4. pont: Foglalás ütközés ellenőrzése)
-POST http://localhost:3000/api/student/book
+POST http://localhost:3021/api/student/book
 Authorization: Bearer {{STUDENTTOKEN}}
 Content-Type: application/json
 
@@ -437,7 +590,7 @@ Content-Type: application/json
 
 ### Nem létező óra lefoglalása diákként (várhatóan 400 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L6 (Diák 4. pont: Nem létező óra foglalás hibakezelése)
-POST http://localhost:3000/api/student/book
+POST http://localhost:3021/api/student/book
 Authorization: Bearer {{STUDENTTOKEN}}
 Content-Type: application/json
 
@@ -445,28 +598,37 @@ Content-Type: application/json
   "lessonId": 99999
 }
 
+### Óra lefoglalása szöveges lessonId értékkel diákként (várhatóan 400 Hiba)
+POST http://localhost:3021/api/student/book
+Authorization: Bearer {{STUDENTTOKEN}}
+Content-Type: application/json
+
+{
+  "lessonId": "abc"
+}
+
 ### Saját foglalások listázása diákként (GET /api/student/my-bookings) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L7 (Diák 5. pont: Dashboardján megtekinti óráit és állapotát)
-GET http://localhost:3000/api/student/my-bookings
+GET http://localhost:3021/api/student/my-bookings
 Authorization: Bearer {{STUDENTTOKEN}}
 
 ### Saját foglalás lemondása diákként (PUT /api/student/bookings/{{lessonId}}/cancel) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L8 (Diák 6. pont: Lemondja a foglalását, a tanár értesítést kap)
-PUT http://localhost:3000/api/student/bookings/{{lessonId}}/cancel
+PUT http://localhost:3021/api/student/bookings/{{lessonId}}/cancel
 Authorization: Bearer {{STUDENTTOKEN}}
 
 ### Nem létező foglalás lemondása diákként (várhatóan 400 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L8 (Diák 6. pont: Foglalás lemondás hibakezelése)
-PUT http://localhost:3000/api/student/bookings/99999/cancel
+PUT http://localhost:3021/api/student/bookings/99999/cancel
 Authorization: Bearer {{STUDENTTOKEN}}
 
 ### Saját foglalások lekérdezése token NÉLKÜL (várhatóan 401 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L3, #L7 (Diák jogosultságvédelem)
-GET http://localhost:3000/api/student/my-bookings
+GET http://localhost:3021/api/student/my-bookings
 
 ### Saját foglalások lekérdezése TANÁR tokennel (várhatóan 403 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L7 (Diák felület szerepkörvédelem)
-GET http://localhost:3000/api/student/my-bookings
+GET http://localhost:3021/api/student/my-bookings
 Authorization: Bearer {{TEACHERTOKEN}}
 
 
@@ -476,27 +638,27 @@ Authorization: Bearer {{TEACHERTOKEN}}
 
 ### Értesítések lekérdezése DIÁK tokennel (GET /api/notifications) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L9 (Diák 7. pont: Értesítést kap, amikor a tanár lemondta az óráját)
-GET http://localhost:3000/api/notifications
+GET http://localhost:3021/api/notifications
 Authorization: Bearer {{STUDENTTOKEN}}
 
 ### Értesítések lekérdezése TANÁR tokennel (GET /api/notifications) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L21 (Tanár 6. pont: Értesítést kap, amikor a diák lemondta a foglalást)
-GET http://localhost:3000/api/notifications
+GET http://localhost:3021/api/notifications
 Authorization: Bearer {{TEACHERTOKEN}}
 
 ### Értesítés olvasottnak jelölése DIÁK tokennel (PUT /api/notifications/{{notifId}}/read) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L9, #L21 (Értesítéskezelés: Olvasottnak jelölés)
-PUT http://localhost:3000/api/notifications/{{notifId}}/read
+PUT http://localhost:3021/api/notifications/{{notifId}}/read
 Authorization: Bearer {{STUDENTTOKEN}}
 
 ### Nem létező értesítés olvasottnak jelölése DIÁK tokennel (várhatóan 400 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L9 (Értesítéskezelés hibakezelés)
-PUT http://localhost:3000/api/notifications/99999/read
+PUT http://localhost:3021/api/notifications/99999/read
 Authorization: Bearer {{STUDENTTOKEN}}
 
 ### Értesítések lekérdezése token NÉLKÜL (várhatóan 401 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L9, #L21 (Értesítés jogosultságvédelem)
-GET http://localhost:3000/api/notifications
+GET http://localhost:3021/api/notifications
 
 
 ### ==============================================================================
@@ -505,7 +667,7 @@ GET http://localhost:3000/api/notifications
 
 ### Üzenet küldése diákként a tanárnak (POST /api/messages) (201 Created)
 # Kapcsolódó UserStory: Documents/UserStory.md #L11 (Diák 9. pont: Üzenetet küld a tanárnak a foglaláshoz)
-POST http://localhost:3000/api/messages
+POST http://localhost:3021/api/messages
 Authorization: Bearer {{MSGSTUDENTTOKEN}}
 Content-Type: application/json
 
@@ -516,7 +678,7 @@ Content-Type: application/json
 
 ### Üzenet küldése tanárként a diáknak (POST /api/messages) (201 Created)
 # Kapcsolódó UserStory: Documents/UserStory.md #L23 (Tanár 8. pont: Üzenetet küld a diáknak a foglaláshoz)
-POST http://localhost:3000/api/messages
+POST http://localhost:3021/api/messages
 Authorization: Bearer {{MSGTEACHERTOKEN}}
 Content-Type: application/json
 
@@ -527,7 +689,7 @@ Content-Type: application/json
 
 ### Üzenet küldése üres szöveggel diákként (várhatóan 400 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L11 (Diák 9. pont: Üres üzenet validáció)
-POST http://localhost:3000/api/messages
+POST http://localhost:3021/api/messages
 Authorization: Bearer {{MSGSTUDENTTOKEN}}
 Content-Type: application/json
 
@@ -538,7 +700,7 @@ Content-Type: application/json
 
 ### Üzenet küldése 500 karakternél hosszabb szöveggel diákként (várhatóan 400 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L11 (Diák 9. pont: Túl hosszú üzenet validáció)
-POST http://localhost:3000/api/messages
+POST http://localhost:3021/api/messages
 Authorization: Bearer {{MSGSTUDENTTOKEN}}
 Content-Type: application/json
 
@@ -549,7 +711,7 @@ Content-Type: application/json
 
 ### Üzenet küldése kívülálló diákként (várhatóan 403 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L11 (Diák 9. pont: Nem résztvevő diák jogosultságvédelem)
-POST http://localhost:3000/api/messages
+POST http://localhost:3021/api/messages
 Authorization: Bearer {{OTHERSTUDENTTOKEN}}
 Content-Type: application/json
 
@@ -560,7 +722,7 @@ Content-Type: application/json
 
 ### Üzenet küldése nem létező órához (várhatóan 404 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L11 (Diák 9. pont: Nem létező óra hibakezelés)
-POST http://localhost:3000/api/messages
+POST http://localhost:3021/api/messages
 Authorization: Bearer {{MSGSTUDENTTOKEN}}
 Content-Type: application/json
 
@@ -571,7 +733,7 @@ Content-Type: application/json
 
 ### Üzenet küldése szabad órához a saját tanára által (várhatóan 400 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L23 (Tanár 8. pont: Szabad órához üzenet tiltása)
-POST http://localhost:3000/api/messages
+POST http://localhost:3021/api/messages
 Authorization: Bearer {{MSGTEACHERTOKEN}}
 Content-Type: application/json
 
@@ -582,7 +744,7 @@ Content-Type: application/json
 
 ### Üzenet küldése lemondott órához a diákja által (várhatóan 400 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L11 (Diák 9. pont: Lemondott órához üzenet tiltása)
-POST http://localhost:3000/api/messages
+POST http://localhost:3021/api/messages
 Authorization: Bearer {{CANCELLEDSTUDENTTOKEN}}
 Content-Type: application/json
 
@@ -593,21 +755,21 @@ Content-Type: application/json
 
 ### Óra beszélgetésfolyamának lekérdezése diákként (GET /api/messages/lesson/:lessonId) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L11 (Diák 9. pont: Beszélgetésfolyam lekérdezése)
-GET http://localhost:3000/api/messages/lesson/{{msgLessonId}}
+GET http://localhost:3021/api/messages/lesson/{{msgLessonId}}
 Authorization: Bearer {{MSGSTUDENTTOKEN}}
 
 ### Óra beszélgetésfolyamának lekérdezése tanárként (GET /api/messages/lesson/:lessonId) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L23 (Tanár 8. pont: Beszélgetésfolyam lekérdezése)
-GET http://localhost:3000/api/messages/lesson/{{msgLessonId}}
+GET http://localhost:3021/api/messages/lesson/{{msgLessonId}}
 Authorization: Bearer {{MSGTEACHERTOKEN}}
 
 ### Óra beszélgetésfolyamának lekérdezése token NÉLKÜL (várhatóan 401 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L11, #L23 (Üzenetlekérdezés jogosultságvédelem)
-GET http://localhost:3000/api/messages/lesson/{{msgLessonId}}
+GET http://localhost:3021/api/messages/lesson/{{msgLessonId}}
 
 ### Óra beszélgetésfolyamának lekérdezése ADMIN tokennel (várhatóan 403 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L11, #L23 (Üzenetlekérdezés szerepkörvédelem)
-GET http://localhost:3000/api/messages/lesson/{{msgLessonId}}
+GET http://localhost:3021/api/messages/lesson/{{msgLessonId}}
 Authorization: Bearer {{ADMINTOKEN}}
 
 
@@ -622,12 +784,12 @@ Authorization: Bearer {{ADMINTOKEN}}
 
 ### Saját profil törlése DIÁK tokennel (DELETE /api/student/profile) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L10 (Diák 8. pont: Törli a saját profilját megerősítés után)
-DELETE http://localhost:3000/api/student/profile
+DELETE http://localhost:3021/api/student/profile
 Authorization: Bearer {{STUDENTTOKEN}}
 
 ### Inaktivált diák bejelentkezési kísérlete (várhatóan 401 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L10 (Diák 8. pont: Inaktivált diák belépési tiltása)
-POST http://localhost:3000/api/auth/login
+POST http://localhost:3021/api/auth/login
 Content-Type: application/json
 
 {
@@ -637,17 +799,17 @@ Content-Type: application/json
 
 ### Törölt diák korábbi tokenjének felhasználása (várhatóan 401 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L10 (Diák 8. pont: Inaktivált diák token érvénytelensége)
-GET http://localhost:3000/api/student/my-bookings
+GET http://localhost:3021/api/student/my-bookings
 Authorization: Bearer {{STUDENTTOKEN}}
 
 ### Tanár inaktiválása ADMIN tokennel (DELETE /api/admin/teachers/{{teacherId}}) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L31 (Admin 4. pont: Töröl egy tanárt megerősítés után)
-DELETE http://localhost:3000/api/admin/teachers/{{teacherId}}
+DELETE http://localhost:3021/api/admin/teachers/{{teacherId}}
 Authorization: Bearer {{ADMINTOKEN}}
 
 ### Inaktivált tanár bejelentkezési kísérlete (várhatóan 401 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L31 (Admin 4. pont: Inaktivált tanár belépési tiltása)
-POST http://localhost:3000/api/auth/login
+POST http://localhost:3021/api/auth/login
 Content-Type: application/json
 
 {
@@ -657,15 +819,15 @@ Content-Type: application/json
 
 ### Diák inaktiválása ADMIN tokennel (DELETE /api/admin/students/{{studentId}}) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L32 (Admin 5. pont: Töröl egy diákot megerősítés után)
-DELETE http://localhost:3000/api/admin/students/{{studentId}}
+DELETE http://localhost:3021/api/admin/students/{{studentId}}
 Authorization: Bearer {{ADMINTOKEN}}
 
 ### Inaktivált tanárok lekérdezése ADMIN tokennel (GET /api/admin/teachers?includeDeleted=true) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L30, #L31 (Admin 3. és 4. pont: Inaktív tanárok listázása)
-GET http://localhost:3000/api/admin/teachers?includeDeleted=true
+GET http://localhost:3021/api/admin/teachers?includeDeleted=true
 Authorization: Bearer {{ADMINTOKEN}}
 
 ### Inaktivált diákok lekérdezése ADMIN tokennel (GET /api/admin/students?includeDeleted=true) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L30, #L32 (Admin 3. és 5. pont: Inaktív diákok listázása)
-GET http://localhost:3000/api/admin/students?includeDeleted=true
+GET http://localhost:3021/api/admin/students?includeDeleted=true
 Authorization: Bearer {{ADMINTOKEN}}
