@@ -1,3 +1,4 @@
+const { DataTypes } = require('sequelize');
 const sequelize = require('../config/db');
 const Student = require('./Student');
 const Teacher = require('./Teacher');
@@ -23,10 +24,33 @@ Notification.belongsTo(Lesson, { foreignKey: 'ora_id' });
 Lesson.hasMany(Message, { foreignKey: 'ora_id' });
 Message.belongsTo(Lesson, { foreignKey: 'ora_id' });
 
+// Hianyzo token oszlopok potlasa meglevo adatbazisban adatvesztes nelkul
+const ensureTokenColumns = async () => {
+  const queryInterface = sequelize.getQueryInterface();
+  const targets = [
+    { table: 'Student', column: 'diak_token' },
+    { table: 'Teacher', column: 'tanar_token' },
+    { table: 'Admin', column: 'admin_token' }
+  ];
+
+  for (const { table, column } of targets) {
+    const tableInfo = await queryInterface.describeTable(table);
+    if (!tableInfo[column]) {
+      await queryInterface.addColumn(table, column, {
+        type: DataTypes.TEXT,
+        allowNull: true,
+        defaultValue: null
+      });
+      console.log(`Adatbazis migratio: a(z) ${table}.${column} oszlop hozzaadva.`);
+    }
+  }
+};
+
 // Adatbazis szinkronizalas (tablak letrehozasa/ellenorzese)
 const syncDatabase = async () => {
   try {
     await sequelize.sync();
+    await ensureTokenColumns();
     console.log('Adatbazis kapcsolat es tablak sikeresen szinkronizalva.');
   } catch (error) {
     console.error('Hiba az adatbazis szinkronizalasakor:', error);

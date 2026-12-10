@@ -23,6 +23,11 @@ const Admin = sequelize.define('Admin', {
   admin_jelszo: {
     type: DataTypes.STRING,
     allowNull: false
+  },
+  admin_token: {
+    type: DataTypes.TEXT,
+    allowNull: true,
+    defaultValue: null
   }
 }, {
   tableName: 'Admin',

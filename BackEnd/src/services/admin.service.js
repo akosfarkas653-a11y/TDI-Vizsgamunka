@@ -76,13 +76,14 @@ const getBookedLessons = async () => {
 
 // Egy tanar osszefoglaloja: statisztika es orak listaja
 const getTeacherOverview = async (teacherId) => {
-  const teacher = await teacherRepository.findById(teacherId);
+  const numericTeacherId = Number(teacherId);
+  const teacher = await teacherRepository.findById(numericTeacherId);
   if (!teacher) {
     throw new Error('A megadott tanar nem talalhato!');
   }
 
-  const stats = await lessonRepository.countByStatus(teacherId);
-  const lessons = await lessonRepository.findByTeacher(teacherId);
+  const stats = await lessonRepository.countByStatus(numericTeacherId);
+  const lessons = await lessonRepository.findByTeacher(numericTeacherId);
 
   return {
     teacher: {
@@ -98,13 +99,14 @@ const getTeacherOverview = async (teacherId) => {
 
 // Egy diak osszefoglaloja: statisztika es foglalt orak listaja
 const getStudentOverview = async (studentId) => {
-  const student = await studentRepository.findById(studentId);
+  const numericStudentId = Number(studentId);
+  const student = await studentRepository.findById(numericStudentId);
   if (!student) {
     throw new Error('A megadott diak nem talalhato!');
   }
 
-  const stats = await lessonRepository.countByStudentStatus(studentId);
-  const lessons = await lessonRepository.findByStudent(studentId);
+  const stats = await lessonRepository.countByStudentStatus(numericStudentId);
+  const lessons = await lessonRepository.findByStudent(numericStudentId);
 
   return {
     student: {
@@ -120,13 +122,14 @@ const getStudentOverview = async (studentId) => {
 
 // Tanar soft delete
 const deleteTeacher = async (teacherId) => {
-  const teacher = await teacherRepository.findById(teacherId);
+  const numericTeacherId = Number(teacherId);
+  const teacher = await teacherRepository.findById(numericTeacherId);
   if (!teacher) {
     throw new Error('A megadott tanar nem talalhato!');
   }
 
   // Tanarhoz tartozo aktiv orak lekerdezese
-  const activeLessons = await lessonRepository.findActiveByTeacher(teacherId);
+  const activeLessons = await lessonRepository.findActiveByTeacher(numericTeacherId);
   const teacherName = teacher.tanar_nev;
 
   for (const lesson of activeLessons) {
@@ -150,19 +153,20 @@ const deleteTeacher = async (teacherId) => {
     }
   }
 
-  await teacherRepository.softDelete(teacherId);
+  await teacherRepository.softDelete(numericTeacherId);
 
-  return { message: 'Tanar fiok sikeresen inaktivalva (soft delete).' };
+  return { message: 'Tanar fiok sikeresen inaktivalva (soft delete), a tokenje ervenytelenitve.' };
 };
 
 // Diak soft delete (Admin altal)
 const deleteStudent = async (studentId) => {
-  const student = await studentRepository.findById(studentId);
+  const numericStudentId = Number(studentId);
+  const student = await studentRepository.findById(numericStudentId);
   if (!student) {
     throw new Error('A megadott diak nem talalhato!');
   }
 
-  const activeLessons = await lessonRepository.findActiveByStudent(studentId);
+  const activeLessons = await lessonRepository.findActiveByStudent(numericStudentId);
   const studentName = student.diak_nev;
 
   for (const lesson of activeLessons) {
@@ -183,9 +187,9 @@ const deleteStudent = async (studentId) => {
     });
   }
 
-  await studentRepository.softDelete(studentId);
+  await studentRepository.softDelete(numericStudentId);
 
-  return { message: 'Diak fiok sikeresen inaktivalva (soft delete).' };
+  return { message: 'Diak fiok sikeresen inaktivalva (soft delete), a tokenje ervenytelenitve.' };
 };
 
 // Rendszerszintu statisztikak lekerdezese (Admin)

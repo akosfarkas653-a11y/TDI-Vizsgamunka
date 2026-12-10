@@ -87,21 +87,56 @@ const lessonRepository = {
     return { subjects, teachers };
   },
 
-  // Tanar sajat orai
-  findByTeacher: async (tanarId) => {
+  // Tanar sajat orai (szurokkel es rendezessel)
+  findByTeacher: async (tanarId, { studentName, subject, sort } = {}) => {
+    const where = { tanar_id: Number(tanarId) };
+    if (subject) {
+      where.tantargy = { [Op.like]: `%${subject}%` };
+    }
+
+    const studentInclude = {
+      model: Student,
+      attributes: ['diak_ID', 'diak_nev', 'diak_email']
+    };
+    if (studentName) {
+      studentInclude.where = { diak_nev: { [Op.like]: `%${studentName}%` } };
+      studentInclude.required = true;
+    }
+
+    const sortDir = String(sort).toLowerCase() === 'desc' ? 'DESC' : 'ASC';
+
     return await Lesson.findAll({
-      where: { tanar_id: tanarId },
+      where,
       include: [
-        {
-          model: Student,
-          attributes: ['diak_ID', 'diak_nev', 'diak_email']
-        },
+        studentInclude,
         {
           model: LessonStatus,
           as: 'statusz',
           attributes: ['statusz_ID', 'statusz_nev']
         }
       ],
+      order: [
+        ['ora_TIME', sortDir],
+        ['ora_ID', sortDir]
+      ]
+    });
+  },
+
+  // Tanar orai egy adott evre (havi statisztikahoz)
+  findByTeacherAndYear: async (tanarId, year) => {
+    // A helyi idozona szerinti ev eleje es kovetkezo ev eleje
+    const start = new Date(year, 0, 1, 0, 0, 0, 0);
+    const end = new Date(year + 1, 0, 1, 0, 0, 0, 0);
+
+    return await Lesson.findAll({
+      where: {
+        tanar_id: Number(tanarId),
+        ora_TIME: {
+          [Op.gte]: start,
+          [Op.lt]: end
+        }
+      },
+      attributes: ['ora_TIME', 'statusz_id'],
       order: [['ora_TIME', 'ASC']]
     });
   },

@@ -21,6 +21,11 @@ const Teacher = sequelize.define('Teacher', {
     type: DataTypes.STRING,
     allowNull: false
   },
+  tanar_token: {
+    type: DataTypes.TEXT,
+    allowNull: true,
+    defaultValue: null
+  },
   deleted: {
     type: DataTypes.INTEGER,
     allowNull: false,

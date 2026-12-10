@@ -169,6 +169,15 @@ const login = async ({ email, jelszo } = {}) => {
 
   const token = jwt.sign({ id: userId, role }, JWT_SECRET, { expiresIn: '1h' });
 
+  // Belepesi token mentese az adatbazisba (egyszerre egy aktiv bejelentkezes)
+  if (role === 'student') {
+    await studentRepository.saveToken(userId, token);
+  } else if (role === 'teacher') {
+    await teacherRepository.saveToken(userId, token);
+  } else if (role === 'admin') {
+    await adminRepository.saveToken(userId, token);
+  }
+
   return {
     token,
     user: {
@@ -180,9 +189,30 @@ const login = async ({ email, jelszo } = {}) => {
   };
 };
 
+// Kijelentkezes (tarolt token torlese)
+const logout = async (role, userId) => {
+  const numericUserId = Number(userId);
+  if (!Number.isInteger(numericUserId) || numericUserId <= 0) {
+    throw new Error('Ervenytelen felhasznalo azonosito!');
+  }
+
+  if (role === 'student') {
+    await studentRepository.clearToken(numericUserId);
+  } else if (role === 'teacher') {
+    await teacherRepository.clearToken(numericUserId);
+  } else if (role === 'admin') {
+    await adminRepository.clearToken(numericUserId);
+  } else {
+    throw new Error('Ismeretlen szerepkor!');
+  }
+
+  return { message: 'Sikeres kijelentkezes.' };
+};
+
 module.exports = {
   validateCreateUserInput,
   checkEmailUnique,
   register,
-  login
+  login,
+  logout
 };

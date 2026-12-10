@@ -21,6 +21,11 @@ const Student = sequelize.define('Student', {
     type: DataTypes.STRING,
     allowNull: false
   },
+  diak_token: {
+    type: DataTypes.TEXT,
+    allowNull: true,
+    defaultValue: null
+  },
   deleted: {
     type: DataTypes.INTEGER,
     allowNull: false,

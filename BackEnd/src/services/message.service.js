@@ -29,19 +29,22 @@ const sendMessage = async (role, userId, { lessonId, szoveg } = {}) => {
     throw createError('Az uzenet hossza 1 es 500 karakter kozott lehet!', 400);
   }
 
+  const numericUserId = Number(userId);
+  const numericLessonId = Number(lessonId);
+
   // 2. Ora letezese
-  const lesson = await lessonRepository.findById(lessonId);
+  const lesson = await lessonRepository.findById(numericLessonId);
   if (!lesson) {
     throw createError('A megadott ora nem talalhato!', 404);
   }
 
   // 3. Resztvevo jogosultsag ellenorzese
   if (role === 'student') {
-    if (lesson.diak_id !== userId) {
+    if (Number(lesson.diak_id) !== numericUserId) {
       throw createError('Ehhez az orahoz nincs jogosultsagod!', 403);
     }
   } else if (role === 'teacher') {
-    if (lesson.tanar_id !== userId) {
+    if (Number(lesson.tanar_id) !== numericUserId) {
       throw createError('Ehhez az orahoz nincs jogosultsagod!', 403);
     }
   } else {
@@ -116,18 +119,21 @@ const getThread = async (role, userId, lessonId) => {
     throw createError('A lessonId megadasa kotelezo!', 400);
   }
 
-  const lesson = await lessonRepository.findById(lessonId);
+  const numericUserId = Number(userId);
+  const numericLessonId = Number(lessonId);
+
+  const lesson = await lessonRepository.findById(numericLessonId);
   if (!lesson) {
     throw createError('A megadott ora nem talalhato!', 404);
   }
 
   // Resztvevo jogosultsag ellenorzese
   if (role === 'student') {
-    if (lesson.diak_id !== userId) {
+    if (Number(lesson.diak_id) !== numericUserId) {
       throw createError('Ehhez az orahoz nincs jogosultsagod!', 403);
     }
   } else if (role === 'teacher') {
-    if (lesson.tanar_id !== userId) {
+    if (Number(lesson.tanar_id) !== numericUserId) {
       throw createError('Ehhez az orahoz nincs jogosultsagod!', 403);
     }
   } else {

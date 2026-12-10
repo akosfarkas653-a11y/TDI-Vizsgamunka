@@ -4,26 +4,35 @@ const Student = require('../models/Student');
 const studentRepository = {
   findById: async (id) => {
     return await Student.findByPk(id, {
+      attributes: { exclude: ['diak_jelszo', 'diak_token'] }
+    });
+  },
+
+  findByIdWithToken: async (id) => {
+    return await Student.findByPk(id, {
       attributes: { exclude: ['diak_jelszo'] }
     });
   },
 
   findByEmail: async (email) => {
-    // Visszaadja a sort torolt allapotban is jelszo hash nelkul; a service vizsgalja a flaget
+    // Visszaadja a sort torolt allapotban is jelszo hash es token nelkul; a service vizsgalja a flaget
     return await Student.findOne({
       where: { diak_email: email },
-      attributes: { exclude: ['diak_jelszo'] }
+      attributes: { exclude: ['diak_jelszo', 'diak_token'] }
     });
   },
 
   findAuthByEmail: async (email) => {
-    // Csak belepeshez (tartalmazza a jelszo hasht)
-    return await Student.findOne({ where: { diak_email: email } });
+    // Csak belepeshez (tartalmazza a jelszo hasht, token nelkul)
+    return await Student.findOne({
+      where: { diak_email: email },
+      attributes: { exclude: ['diak_token'] }
+    });
   },
 
   findAll: async () => {
     return await Student.findAll({
-      attributes: { exclude: ['diak_jelszo'] },
+      attributes: { exclude: ['diak_jelszo', 'diak_token'] },
       order: [['diak_ID', 'ASC']]
     });
   },
@@ -31,7 +40,7 @@ const studentRepository = {
   findAllActive: async () => {
     return await Student.findAll({
       where: { deleted: 0 },
-      attributes: { exclude: ['diak_jelszo'] },
+      attributes: { exclude: ['diak_jelszo', 'diak_token'] },
       order: [['diak_ID', 'ASC']]
     });
   },
@@ -56,8 +65,16 @@ const studentRepository = {
     return await Student.count({ where: { deleted: 1 } });
   },
 
+  saveToken: async (id, token) => {
+    return await Student.update({ diak_token: token }, { where: { diak_ID: id } });
+  },
+
+  clearToken: async (id) => {
+    return await Student.update({ diak_token: null }, { where: { diak_ID: id } });
+  },
+
   softDelete: async (id) => {
-    return await Student.update({ deleted: 1 }, { where: { diak_ID: id } });
+    return await Student.update({ deleted: 1, diak_token: null }, { where: { diak_ID: id } });
   }
 };
 
