@@ -28,12 +28,16 @@ const adminRoutes = require('./src/routes/admin.routes');
 const notificationRoutes = require('./src/routes/notification.routes');
 const publicRoutes = require('./src/routes/public.routes');
 const messageRoutes = require('./src/routes/message.routes');
+const requestLogger = require('./src/middlewares/logger.middleware');
 
 const app = express();
 
 // Koztes retegek (Middleware)
 app.use(cors());
 app.use(express.json());
+
+// Keresek naplozasa a terminalba (az utvonalak elott)
+app.use(requestLogger);
 
 // Utvonalak regisztralasa
 app.use('/api/auth', authRoutes);

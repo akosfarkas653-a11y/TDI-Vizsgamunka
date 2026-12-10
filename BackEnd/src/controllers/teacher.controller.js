@@ -11,11 +11,11 @@ const createLesson = async (req, res) => {
   }
 };
 
-// Tanar orainak lekerdezese
+// Tanar orainak lekerdezese (szurt es rendezett lista)
 const getLessons = async (req, res) => {
   try {
     const teacherId = req.user.id;
-    const lessons = await teacherService.getLessons(teacherId);
+    const lessons = await teacherService.getLessons(teacherId, req.cleanQuery);
     res.json(lessons);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -57,11 +57,24 @@ const getStats = async (req, res) => {
   }
 };
 
+// Havi bontasu eves statisztika lekerdezese
+const getMonthlyStats = async (req, res) => {
+  try {
+    const teacherId = req.user.id;
+    const year = req.cleanQuery.year;
+    const stats = await teacherService.getMonthlyStats(teacherId, year);
+    res.json(stats);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
 module.exports = {
   createLesson,
   getLessons,
   approveLesson,
   cancelLesson,
-  getStats
+  getStats,
+  getMonthlyStats
 };
 

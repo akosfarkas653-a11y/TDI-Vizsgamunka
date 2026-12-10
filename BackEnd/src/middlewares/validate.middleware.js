@@ -226,6 +226,79 @@ const validateMessage = (req, res, next) => {
   next();
 };
 
+// Tanari oralista szuroinek validalasa (?student=&subject=&sort=asc|desc)
+// Express 5-ben a req.query csak olvashato, ezert a tisztitott ertekek a req.cleanQuery-be kerulnek
+const validateTeacherLessonsQuery = (req, res, next) => {
+  const { student, subject, sort } = req.query;
+  const hibaUzenet = 'Ervenytelen szuro parameter!';
+
+  // Szoveges szuro ellenorzese: nem kotelezo, legfeljebb 100 karakter
+  const cleanText = (value) => {
+    if (value === undefined) {
+      return { value: '' };
+    }
+    if (typeof value !== 'string') {
+      return { error: true };
+    }
+    const trimmed = value.trim();
+    if (trimmed.length > 100) {
+      return { error: true };
+    }
+    return { value: trimmed };
+  };
+
+  const studentCheck = cleanText(student);
+  const subjectCheck = cleanText(subject);
+  if (studentCheck.error || subjectCheck.error) {
+    return res.status(400).json({ error: hibaUzenet });
+  }
+
+  // Rendezes: csak asc vagy desc, alapertelmezes asc
+  let cleanSort = 'asc';
+  if (sort !== undefined) {
+    if (typeof sort !== 'string') {
+      return res.status(400).json({ error: hibaUzenet });
+    }
+    const trimmedSort = sort.trim();
+    if (trimmedSort !== '' && trimmedSort !== 'asc' && trimmedSort !== 'desc') {
+      return res.status(400).json({ error: hibaUzenet });
+    }
+    if (trimmedSort === 'desc') {
+      cleanSort = 'desc';
+    }
+  }
+
+  req.cleanQuery = {
+    ...(req.cleanQuery || {}),
+    student: studentCheck.value,
+    subject: subjectCheck.value,
+    sort: cleanSort
+  };
+  next();
+};
+
+// Evszam validalasa a havi statisztikahoz (?year=YYYY, nem kotelezo, 2000 es 2100 kozott)
+const validateYearQuery = (req, res, next) => {
+  const { year } = req.query;
+  let cleanYear;
+
+  if (year !== undefined && year !== '') {
+    if (typeof year !== 'string' || !/^\d{4}$/.test(year.trim())) {
+      return res.status(400).json({ error: 'Ervenytelen ev!' });
+    }
+    cleanYear = Number(year.trim());
+    if (cleanYear < 2000 || cleanYear > 2100) {
+      return res.status(400).json({ error: 'Ervenytelen ev!' });
+    }
+  }
+
+  req.cleanQuery = {
+    ...(req.cleanQuery || {}),
+    year: cleanYear
+  };
+  next();
+};
+
 module.exports = {
   validateRegister,
   validateLogin,
@@ -233,5 +306,7 @@ module.exports = {
   validateCreateLesson,
   validateLessonIdBody,
   validateIdParam,
-  validateMessage
+  validateMessage,
+  validateTeacherLessonsQuery,
+  validateYearQuery
 };

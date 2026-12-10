@@ -20,7 +20,18 @@ const login = async (req, res) => {
   }
 };
 
+// Kijelentkezes vezerlo (a tarolt token torlese)
+const logout = async (req, res) => {
+  try {
+    const result = await authService.logout(req.user.role, req.user.id);
+    res.json(result);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+};
+
 module.exports = {
   register,
-  login
+  login,
+  logout
 };

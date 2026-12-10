@@ -3,11 +3,15 @@
 ### ==============================================================================
 ### HASZNÁLATI ÚTMUTATÓ:
 ### 1. Indítsd el a backend szervert (npm start a BackEnd mappában, port: 3000).
-### 2. Először a 2. SZEKCIÓBAN lévő bejelentkezési kéréseket (loginAdmin, loginStudent,
-###    loginTeacher) futtasd le! A tesztkörnyezet automatikusan kinyeri és változókba
-###    menti a kapott JWT tokeneket.
-### 3. A listázó kérések futtatása után írd át a lenti @lessonId, @studentId,
-###    @teacherId, @notifId értékeket a valós adatbázis-azonosítókra a specifikus tesztekhez.
+###    A fájl friss (újonnan feltöltött) dummy adatbázisra készült: töröld a
+###    database.sqlite MÁSOLATÁT, és indítsd újra a szervert, így az óraazonosítók
+###    (1-30) és a diákok/tanárok azonosítói megegyeznek a lenti megjegyzésekkel.
+### 2. A kéréseket FELÜLRŐL LEFELÉ, sorban futtasd! Először a 2. SZEKCIÓBAN lévő
+###    bejelentkezési kéréseket (loginAdmin, loginStudent, loginTeacher, ...) futtasd le!
+###    A tesztkörnyezet automatikusan kinyeri és változókba menti a kapott JWT tokeneket.
+### 3. FONTOS: minden felhasználónak egyszerre csak EGY érvényes tokene van, egy új
+###    bejelentkezés lecseréli a régit. Ezért minden fiókkal csak egy bejelentkezés
+###    szerepel; a sikertelen bejelentkezés nem cseréli le a tokent.
 ### 4. A tesztek mindegyike hivatkozik a megfelelő UserStory sorra a Documents/UserStory.md fájlban.
 ### ==============================================================================
 
@@ -15,25 +19,45 @@
 @ADMINTOKEN = {{loginAdmin.response.body.token}}
 @STUDENTTOKEN = {{loginStudent.response.body.token}}
 @TEACHERTOKEN = {{loginTeacher.response.body.token}}
-@MSGSTUDENTTOKEN = {{loginMsgStudent.response.body.token}}
-@MSGTEACHERTOKEN = {{loginMsgTeacher.response.body.token}}
+# Az üzenetküldő diák és tanár ugyanaz a fiók, mint a fenti, ezért ugyanazt a tokent használják
+@MSGSTUDENTTOKEN = {{loginStudent.response.body.token}}
+@MSGTEACHERTOKEN = {{loginTeacher.response.body.token}}
 @OTHERSTUDENTTOKEN = {{loginOtherStudent.response.body.token}}
 @CANCELLEDSTUDENTTOKEN = {{loginCancelledStudent.response.body.token}}
+# A 8. szekció (fájl vége) saját, máshol nem használt dummy fiókjainak tokenjei
+@TOKENFIRST = {{loginTokenFirst.response.body.token}}
+@TOKENSECOND = {{loginTokenSecond.response.body.token}}
+@DELETETEACHERTOKEN = {{loginDeleteTeacher.response.body.token}}
+@DELETESTUDENTTOKEN = {{loginDeleteStudent.response.body.token}}
+@SELFDELETESTUDENTTOKEN = {{loginSelfDeleteStudent.response.body.token}}
 
 # @BACKENDIP = localhost:3021
 @BACKENDIP = 195.199.213.243:3021
 
 ### Manuálisan módosítható azonosítók (a listázó kérések kimenete alapján frissíthető):
-@lessonId = 1
 @studentId = 1
 @teacherId = 1
+# Az 1. értesítés: Szabó Bence kapja, amikor Kovács István jóváhagyja a 6-os órát (4. szekció)
 @notifId = 1
+
+### Óra műveletek teszteléséhez használt órák (friss dummy adatbázis):
+# 6-os óra: Kovács István foglalt órája (diák: Szabó Bence) - jóváhagyás, majd tanári lemondás
+@approveLessonId = 6
+# 2-es óra: Kovács István szabad órája - Nagy Anna lefoglalja, majd lemondja
+@bookLessonId = 2
+# 7-es óra: Varga Dániel foglalása - más diák foglalásának lemondási kísérlete
+@otherBookingLessonId = 7
 
 ### Üzenet teszteléshez szükséges leckék azonosítói:
 # A @msgLessonId értéke ellenőrizhető a GET /api/student/my-bookings hívással
 @msgLessonId = 5
 @msgFreeLessonId = 1
 @msgCancelledLessonId = 10
+
+### A 8. szekcióban törölt dummy fiókok azonosítói:
+# 3: Horváth Péter (tanár), 9: Papp Júlia (diák)
+@deleteTeacherId = 3
+@deleteStudentId = 9
 
 
 ### ==============================================================================
@@ -225,6 +249,7 @@ Content-Type: application/json
 }
 
 ### Bejelentkezés a nagybetűvel regisztrált diák kisbetűs e-mail címével (POST /api/auth/login) (200 OK)
+# Fiók: nagybetus.diak@example.com (máshol nem használt fiók, a tokenje nem kell később)
 POST http://{{BACKENDIP}}/api/auth/login
 Content-Type: application/json
 
@@ -235,6 +260,7 @@ Content-Type: application/json
 
 ### Bejelentkezés adminisztrátorként (POST /api/auth/login) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L28 (Admin 1. pont: Belép)
+# Az admin fiók EGYETLEN bejelentkezése a fájlban
 # @name loginAdmin
 POST http://{{BACKENDIP}}/api/auth/login
 Content-Type: application/json
@@ -246,6 +272,7 @@ Content-Type: application/json
 
 ### Bejelentkezés diákként (POST /api/auth/login) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L3 (Diák 1. pont: Belép)
+# Nagy Anna EGYETLEN bejelentkezése (a STUDENTTOKEN és az MSGSTUDENTTOKEN is ezt használja)
 # @name loginStudent
 POST http://{{BACKENDIP}}/api/auth/login
 Content-Type: application/json
@@ -257,6 +284,7 @@ Content-Type: application/json
 
 ### Bejelentkezés tanárként (POST /api/auth/login) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L16 (Tanár 1. pont: Belép)
+# Kovács István EGYETLEN bejelentkezése (a TEACHERTOKEN és az MSGTEACHERTOKEN is ezt használja)
 # @name loginTeacher
 POST http://{{BACKENDIP}}/api/auth/login
 Content-Type: application/json
@@ -268,6 +296,7 @@ Content-Type: application/json
 
 ### Bejelentkezési kísérlet hibás jelszóval (várhatóan 401 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L3, #L16, #L28 (Belépési hibakezelés: Hibás jelszó)
+# A sikertelen bejelentkezés nem cseréli le az admin tokenjét
 POST http://{{BACKENDIP}}/api/auth/login
 Content-Type: application/json
 
@@ -296,6 +325,7 @@ Content-Type: application/json
 }
 
 ### Bejelentkezési kísérlet üres jelszóval (várhatóan 400 Hiba)
+# A validáció elutasítja, így Nagy Anna tokenje nem cserélődik le
 POST http://{{BACKENDIP}}/api/auth/login
 Content-Type: application/json
 
@@ -304,29 +334,7 @@ Content-Type: application/json
   "jelszo": ""
 }
 
-### Bejelentkezés üzenetküldés teszteléshez - Diák (Nagy Anna / password123)
-# Kapcsolódó UserStory: Documents/UserStory.md #L11 (Diák 9. pont: Üzenetküldés teszt előkészítése)
-# @name loginMsgStudent
-POST http://{{BACKENDIP}}/api/auth/login
-Content-Type: application/json
-
-{
-  "email": "nagy.anna@example.com",
-  "jelszo": "password123"
-}
-
-### Bejelentkezés üzenetküldés teszteléshez - Tanár (Kovács István / password123)
-# Kapcsolódó UserStory: Documents/UserStory.md #L23 (Tanár 8. pont: Üzenetküldés teszt előkészítése)
-# @name loginMsgTeacher
-POST http://{{BACKENDIP}}/api/auth/login
-Content-Type: application/json
-
-{
-  "email": "kovacs.istvan@example.com",
-  "jelszo": "password123"
-}
-
-### Bejelentkezés üzenetküldés teszteléshez - Kívülálló diák (Szabó Bence / password123)
+### Bejelentkezés üzenetküldés teszteléshez - Kívülálló diák (Szabó Bence / password123) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L11 (Diák 9. pont: Jogosulatlan üzenetküldő teszt)
 # @name loginOtherStudent
 POST http://{{BACKENDIP}}/api/auth/login
@@ -337,7 +345,7 @@ Content-Type: application/json
   "jelszo": "password123"
 }
 
-### Bejelentkezés üzenetküldés teszteléshez - Lemondott óra diákja (Németh Gábor / password123)
+### Bejelentkezés üzenetküldés teszteléshez - Lemondott óra diákja (Németh Gábor / password123) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L11 (Diák 9. pont: Lemondott óra üzenetküldő teszt)
 # @name loginCancelledStudent
 POST http://{{BACKENDIP}}/api/auth/login
@@ -447,10 +455,19 @@ Authorization: Bearer {{ADMINTOKEN}}
 # Kapcsolódó UserStory: Documents/UserStory.md #L28 (Admin jogosultságvédelem)
 GET http://{{BACKENDIP}}/api/admin/teachers
 
+### Diákok listázása token NÉLKÜL (várhatóan 401 Hiba)
+# Kapcsolódó UserStory: Documents/UserStory.md #L28 (Admin jogosultságvédelem)
+GET http://{{BACKENDIP}}/api/admin/students
+
 ### Tanárok listázása DIÁK tokennel (várhatóan 403 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L28 (Admin szerepkörvédelem)
 GET http://{{BACKENDIP}}/api/admin/teachers
 Authorization: Bearer {{STUDENTTOKEN}}
+
+### Diákok listázása TANÁR tokennel (várhatóan 403 Hiba)
+# Kapcsolódó UserStory: Documents/UserStory.md #L28 (Admin szerepkörvédelem)
+GET http://{{BACKENDIP}}/api/admin/students
+Authorization: Bearer {{TEACHERTOKEN}}
 
 ### Rendszerszintű statisztika lekérdezése ADMIN tokennel (GET /api/admin/stats) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L34 (Admin 7. pont: Rendszerszintű statisztikák)
@@ -473,13 +490,14 @@ Authorization: Bearer {{STUDENTTOKEN}}
 
 ### Új óra meghirdetése tanárként - Matematika (POST /api/teacher/lessons) (201 Created)
 # Kapcsolódó UserStory: Documents/UserStory.md #L17 (Tanár 2. pont: Szabad órákat/időpontokat hirdet meg)
+# Az időpont a jövőben legyen, különben a backend elutasítja
 POST http://{{BACKENDIP}}/api/teacher/lessons
 Authorization: Bearer {{TEACHERTOKEN}}
 Content-Type: application/json
 
 {
   "tantargy": "Matematika emelt szint",
-  "ora_TIME": "2026-12-05T09:00:00.000Z"
+  "ora_TIME": "2030-06-05T09:00:00.000Z"
 }
 
 ### Új óra meghirdetése tanárként - Fizika (POST /api/teacher/lessons) (201 Created)
@@ -490,7 +508,7 @@ Content-Type: application/json
 
 {
   "tantargy": "Fizika érettségi felkészítő",
-  "ora_TIME": "2026-12-05T11:00:00.000Z"
+  "ora_TIME": "2030-06-05T11:00:00.000Z"
 }
 
 ### Új óra meghirdetése hiányzó tantárggyal tanárként (várhatóan 400 Hiba)
@@ -500,7 +518,7 @@ Authorization: Bearer {{TEACHERTOKEN}}
 Content-Type: application/json
 
 {
-  "ora_TIME": "2026-12-05T13:00:00.000Z"
+  "ora_TIME": "2030-06-05T13:00:00.000Z"
 }
 
 ### Új óra meghirdetése érvénytelen dátummal tanárként (várhatóan 400 Hiba)
@@ -516,18 +534,82 @@ Content-Type: application/json
 
 ### Saját meghirdetett órák listázása tanárként (GET /api/teacher/lessons) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L18 (Tanár 3. pont: Dashboardján megnézi a foglalásokat)
+# Alapértelmezett rendezés: időpont szerint növekvő (sort=asc)
 GET http://{{BACKENDIP}}/api/teacher/lessons
 Authorization: Bearer {{TEACHERTOKEN}}
+
+### Saját órák listázása csökkenő időrendben (GET /api/teacher/lessons?sort=desc) (200 OK)
+# Kapcsolódó UserStory: Documents/UserStory.md #L18 (Tanár 3. pont: Foglalások rendezése)
+GET http://{{BACKENDIP}}/api/teacher/lessons?sort=desc
+Authorization: Bearer {{TEACHERTOKEN}}
+
+### Saját órák szűrése diák névrészletre (GET /api/teacher/lessons?student=Anna) (200 OK)
+# Kapcsolódó UserStory: Documents/UserStory.md #L18 (Tanár 3. pont: Keresés diák nevére)
+GET http://{{BACKENDIP}}/api/teacher/lessons?student=Anna
+Authorization: Bearer {{TEACHERTOKEN}}
+
+### Saját órák szűrése tantárgy részletre (GET /api/teacher/lessons?subject=Mat) (200 OK)
+# Kapcsolódó UserStory: Documents/UserStory.md #L18 (Tanár 3. pont: Keresés tantárgyra)
+GET http://{{BACKENDIP}}/api/teacher/lessons?subject=Mat
+Authorization: Bearer {{TEACHERTOKEN}}
+
+### Saját órák összetett szűrése (GET /api/teacher/lessons?student=Anna&subject=Mat&sort=desc) (200 OK)
+# Kapcsolódó UserStory: Documents/UserStory.md #L18 (Tanár 3. pont: Keresés diákra és tantárgyra, rendezéssel)
+GET http://{{BACKENDIP}}/api/teacher/lessons?student=Anna&subject=Mat&sort=desc
+Authorization: Bearer {{TEACHERTOKEN}}
+
+### Saját órák szűrése 100 karakternél hosszabb szűrővel (várhatóan 400 Hiba)
+GET http://{{BACKENDIP}}/api/teacher/lessons?subject=Matematikaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+Authorization: Bearer {{TEACHERTOKEN}}
+
+### Saját órák listázása érvénytelen rendezéssel (GET /api/teacher/lessons?sort=abc) (várhatóan 400 Hiba)
+GET http://{{BACKENDIP}}/api/teacher/lessons?sort=abc
+Authorization: Bearer {{TEACHERTOKEN}}
+
+### Tanári órák listázása token NÉLKÜL (várhatóan 401 Hiba)
+# Kapcsolódó UserStory: Documents/UserStory.md #L16 (Tanári felület jogosultságvédelem)
+GET http://{{BACKENDIP}}/api/teacher/lessons
 
 ### Saját statisztika lekérdezése tanárként (GET /api/teacher/stats) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L22 (Tanár 7. pont: Kimutatást néz meg a profiljáról)
 GET http://{{BACKENDIP}}/api/teacher/stats
 Authorization: Bearer {{TEACHERTOKEN}}
 
-# Tipp: a @lessonId egy olyan óra ID-ja legyen, amely 'foglalt' státuszban van
-### Foglalt óra jóváhagyása tanárként (PUT /api/teacher/lessons/{{lessonId}}/approve) (200 OK)
+### Havi bontású statisztika az aktuális évre (GET /api/teacher/stats/monthly) (200 OK)
+# Kapcsolódó UserStory: Documents/UserStory.md #L22 (Tanár 7. pont: Havi kimutatás)
+GET http://{{BACKENDIP}}/api/teacher/stats/monthly
+Authorization: Bearer {{TEACHERTOKEN}}
+
+### Havi bontású statisztika megadott évre (GET /api/teacher/stats/monthly?year=2026) (200 OK)
+# Kapcsolódó UserStory: Documents/UserStory.md #L22 (Tanár 7. pont: Havi kimutatás évválasztással)
+GET http://{{BACKENDIP}}/api/teacher/stats/monthly?year=2026
+Authorization: Bearer {{TEACHERTOKEN}}
+
+### Havi bontású statisztika tartományon kívüli évvel (?year=1800) (várhatóan 400 Hiba)
+GET http://{{BACKENDIP}}/api/teacher/stats/monthly?year=1800
+Authorization: Bearer {{TEACHERTOKEN}}
+
+### Havi bontású statisztika nem szám évvel (?year=abc) (várhatóan 400 Hiba)
+GET http://{{BACKENDIP}}/api/teacher/stats/monthly?year=abc
+Authorization: Bearer {{TEACHERTOKEN}}
+
+### Havi bontású statisztika DIÁK tokennel (várhatóan 403 Hiba)
+GET http://{{BACKENDIP}}/api/teacher/stats/monthly
+Authorization: Bearer {{STUDENTTOKEN}}
+
+### Havi bontású statisztika token NÉLKÜL (várhatóan 401 Hiba)
+GET http://{{BACKENDIP}}/api/teacher/stats/monthly
+
+# Óra: @approveLessonId = 6 (Kovács István foglalt órája, diák: Szabó Bence)
+### Foglalt óra jóváhagyása tanárként (PUT /api/teacher/lessons/{{approveLessonId}}/approve) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L19 (Tanár 4. pont: Jóváhagyja a diák foglalását)
-PUT http://{{BACKENDIP}}/api/teacher/lessons/{{lessonId}}/approve
+# A válaszban a lesson.statusz_id értéke 2, a lesson.statusz.statusz_nev értéke "jovahagyott"
+PUT http://{{BACKENDIP}}/api/teacher/lessons/{{approveLessonId}}/approve
+Authorization: Bearer {{TEACHERTOKEN}}
+
+### Már jóváhagyott óra újbóli jóváhagyása tanárként (várhatóan 400 Hiba)
+# Kapcsolódó UserStory: Documents/UserStory.md #L19 (Tanár 4. pont: Dupla jóváhagyás tiltása)
+PUT http://{{BACKENDIP}}/api/teacher/lessons/{{approveLessonId}}/approve
 Authorization: Bearer {{TEACHERTOKEN}}
 
 ### Nem létező óra jóváhagyása tanárként (várhatóan 400 Hiba)
@@ -535,9 +617,20 @@ Authorization: Bearer {{TEACHERTOKEN}}
 PUT http://{{BACKENDIP}}/api/teacher/lessons/9999/approve
 Authorization: Bearer {{TEACHERTOKEN}}
 
-### Saját óra lemondása tanárként (PUT /api/teacher/lessons/{{lessonId}}/cancel) (200 OK)
+### Saját óra lemondása tanárként (PUT /api/teacher/lessons/{{approveLessonId}}/cancel) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L20 (Tanár 5. pont: Töröl/lemond egy órát, diák értesül)
-PUT http://{{BACKENDIP}}/api/teacher/lessons/{{lessonId}}/cancel
+# A válaszban a lesson.statusz_id értéke 3 (lemondva), a diak_id megmarad, Szabó Bence értesítést kap
+PUT http://{{BACKENDIP}}/api/teacher/lessons/{{approveLessonId}}/cancel
+Authorization: Bearer {{TEACHERTOKEN}}
+
+### Lemondott óra jóváhagyása tanárként (várhatóan 400 Hiba)
+# Kapcsolódó UserStory: Documents/UserStory.md #L19 (Tanár 4. pont: Lemondott óra nem hagyható jóvá)
+PUT http://{{BACKENDIP}}/api/teacher/lessons/{{approveLessonId}}/approve
+Authorization: Bearer {{TEACHERTOKEN}}
+
+### Lemondott óra újbóli lemondása tanárként (várhatóan 400 Hiba)
+# Kapcsolódó UserStory: Documents/UserStory.md #L20 (Tanár 5. pont: Dupla lemondás tiltása)
+PUT http://{{BACKENDIP}}/api/teacher/lessons/{{approveLessonId}}/cancel
 Authorization: Bearer {{TEACHERTOKEN}}
 
 ### Tanári órák listázása DIÁK tokennel (várhatóan 403 Hiba)
@@ -570,7 +663,7 @@ Authorization: Bearer {{STUDENTTOKEN}}
 GET http://{{BACKENDIP}}/api/student/lessons?teacher=Kovacs&subject=Matematika
 Authorization: Bearer {{STUDENTTOKEN}}
 
-# Tipp: a @lessonId egy szabad státuszú óra ID-ja legyen
+# Óra: @bookLessonId = 2 (Kovács István szabad órája)
 ### Szabad óra lefoglalása diákként (POST /api/student/book) (201 Created)
 # Kapcsolódó UserStory: Documents/UserStory.md #L6 (Diák 4. pont: Lefoglal egy órát, állapota függőben lesz)
 POST http://{{BACKENDIP}}/api/student/book
@@ -578,7 +671,7 @@ Authorization: Bearer {{STUDENTTOKEN}}
 Content-Type: application/json
 
 {
-  "lessonId": {{lessonId}}
+  "lessonId": {{bookLessonId}}
 }
 
 ### Már lefoglalt óra újrafoglalása diákként (várhatóan 400 Hiba)
@@ -588,7 +681,7 @@ Authorization: Bearer {{STUDENTTOKEN}}
 Content-Type: application/json
 
 {
-  "lessonId": {{lessonId}}
+  "lessonId": {{bookLessonId}}
 }
 
 ### Nem létező óra lefoglalása diákként (várhatóan 400 Hiba)
@@ -615,10 +708,28 @@ Content-Type: application/json
 GET http://{{BACKENDIP}}/api/student/my-bookings
 Authorization: Bearer {{STUDENTTOKEN}}
 
-### Saját foglalás lemondása diákként (PUT /api/student/bookings/{{lessonId}}/cancel) (200 OK)
+### Saját foglalás lemondása diákként (PUT /api/student/bookings/{{bookLessonId}}/cancel) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L8 (Diák 6. pont: Lemondja a foglalását, a tanár értesítést kap)
-PUT http://{{BACKENDIP}}/api/student/bookings/{{lessonId}}/cancel
+# A válaszban a lesson.diak_id null, a lesson.statusz_id 0 (szabad)
+PUT http://{{BACKENDIP}}/api/student/bookings/{{bookLessonId}}/cancel
 Authorization: Bearer {{STUDENTTOKEN}}
+
+### Már lemondott saját foglalás újbóli lemondása diákként (várhatóan 400 Hiba)
+# Kapcsolódó UserStory: Documents/UserStory.md #L8 (Diák 6. pont: Dupla lemondás tiltása)
+PUT http://{{BACKENDIP}}/api/student/bookings/{{bookLessonId}}/cancel
+Authorization: Bearer {{STUDENTTOKEN}}
+
+# Óra: @otherBookingLessonId = 7 (Varga Dániel foglalása, nem Nagy Annáé)
+### Más diák foglalásának lemondása diákként (várhatóan 400 Hiba)
+# Kapcsolódó UserStory: Documents/UserStory.md #L8 (Diák 6. pont: Csak a saját foglalás mondható le)
+PUT http://{{BACKENDIP}}/api/student/bookings/{{otherBookingLessonId}}/cancel
+Authorization: Bearer {{STUDENTTOKEN}}
+
+# Óra: @approveLessonId = 6 (a 4. szekcióban Kovács István lemondta, diákja Szabó Bence)
+### Tanár által lemondott óra lemondása a diák által (várhatóan 400 Hiba)
+# Kapcsolódó UserStory: Documents/UserStory.md #L8, #L9 (Diák 6. és 7. pont: Lemondott óra nem mondható le újra)
+PUT http://{{BACKENDIP}}/api/student/bookings/{{approveLessonId}}/cancel
+Authorization: Bearer {{OTHERSTUDENTTOKEN}}
 
 ### Nem létező foglalás lemondása diákként (várhatóan 400 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L8 (Diák 6. pont: Foglalás lemondás hibakezelése)
@@ -641,8 +752,9 @@ Authorization: Bearer {{TEACHERTOKEN}}
 
 ### Értesítések lekérdezése DIÁK tokennel (GET /api/notifications) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L9 (Diák 7. pont: Értesítést kap, amikor a tanár lemondta az óráját)
+# Szabó Bence: a 6-os óra jóváhagyásáról és lemondásáról kapott értesítések
 GET http://{{BACKENDIP}}/api/notifications
-Authorization: Bearer {{STUDENTTOKEN}}
+Authorization: Bearer {{OTHERSTUDENTTOKEN}}
 
 ### Értesítések lekérdezése TANÁR tokennel (GET /api/notifications) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L21 (Tanár 6. pont: Értesítést kap, amikor a diák lemondta a foglalást)
@@ -651,8 +763,9 @@ Authorization: Bearer {{TEACHERTOKEN}}
 
 ### Értesítés olvasottnak jelölése DIÁK tokennel (PUT /api/notifications/{{notifId}}/read) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L9, #L21 (Értesítéskezelés: Olvasottnak jelölés)
+# Az 1. értesítés címzettje Szabó Bence (a 6-os óra jóváhagyása)
 PUT http://{{BACKENDIP}}/api/notifications/{{notifId}}/read
-Authorization: Bearer {{STUDENTTOKEN}}
+Authorization: Bearer {{OTHERSTUDENTTOKEN}}
 
 ### Nem létező értesítés olvasottnak jelölése DIÁK tokennel (várhatóan 400 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L9 (Értesítéskezelés hibakezelés)
@@ -777,38 +890,86 @@ Authorization: Bearer {{ADMINTOKEN}}
 
 
 ### ==============================================================================
-### 8. TÖRLÉS ÉS INAKTIVÁLÁS (SOFT DELETE) - A TESZT VÉGÉN
+### 8. TOKENEK, KIJELENTKEZÉS, TÖRLÉS ÉS INAKTIVÁLÁS (SOFT DELETE) - A TESZT VÉGÉN
 ### ==============================================================================
 ### FONTOS MEGJEGYZÉS:
 ### Ez a szekció azért van a fájl legvégén, mert a profilok és felhasználók
 ### inaktiválása megváltoztatja azok adatbázis-állapotát (deleted = 1),
-### lemondja az aktív foglalásaikat, és letiltja a további bejelentkezéseiket!
+### lemondja/felszabadítja az aktív foglalásaikat, és letiltja a további bejelentkezéseiket!
+### Minden kérés SAJÁT, a fájlban máshol nem használt dummy fiókkal dolgozik:
+###   - Török Sára (diák): token csere és kijelentkezés
+###   - Horváth Péter (tanár, id 3): admin általi törlés
+###   - Papp Júlia (diák, id 9): admin általi törlés
+###   - Juhász Lili (diák): saját profil törlése és újraregisztrációs kísérlet
 ### ==============================================================================
 
-### Saját profil törlése DIÁK tokennel (DELETE /api/student/profile) (200 OK)
-# Kapcsolódó UserStory: Documents/UserStory.md #L10 (Diák 8. pont: Törli a saját profilját megerősítés után)
-DELETE http://{{BACKENDIP}}/api/student/profile
-Authorization: Bearer {{STUDENTTOKEN}}
-
-### Inaktivált diák bejelentkezési kísérlete (várhatóan 401 Hiba)
-# Kapcsolódó UserStory: Documents/UserStory.md #L10 (Diák 8. pont: Inaktivált diák belépési tiltása)
+### Első bejelentkezés (Török Sára / password123) (200 OK)
+# Fiók: torok.sara@example.com (csak ebben a szekcióban használt)
+# @name loginTokenFirst
 POST http://{{BACKENDIP}}/api/auth/login
 Content-Type: application/json
 
 {
-  "email": "nagy.anna@example.com",
+  "email": "torok.sara@example.com",
   "jelszo": "password123"
 }
 
-### Törölt diák korábbi tokenjének felhasználása (várhatóan 401 Hiba)
-# Kapcsolódó UserStory: Documents/UserStory.md #L10 (Diák 8. pont: Inaktivált diák token érvénytelensége)
-GET http://{{BACKENDIP}}/api/student/my-bookings
-Authorization: Bearer {{STUDENTTOKEN}}
+### Második bejelentkezés ugyanazzal a fiókkal (Török Sára / password123) (200 OK)
+# Az új bejelentkezés lecseréli az első tokent
+# @name loginTokenSecond
+POST http://{{BACKENDIP}}/api/auth/login
+Content-Type: application/json
 
-### Tanár inaktiválása ADMIN tokennel (DELETE /api/admin/teachers/{{teacherId}}) (200 OK)
+{
+  "email": "torok.sara@example.com",
+  "jelszo": "password123"
+}
+
+### Az ELSŐ (lecserélt) token használata (várhatóan 401 Hiba)
+GET http://{{BACKENDIP}}/api/student/my-bookings
+Authorization: Bearer {{TOKENFIRST}}
+
+### A MÁSODIK (aktuális) token használata (GET /api/student/my-bookings) (200 OK)
+GET http://{{BACKENDIP}}/api/student/my-bookings
+Authorization: Bearer {{TOKENSECOND}}
+
+### Kijelentkezés token NÉLKÜL (várhatóan 401 Hiba)
+POST http://{{BACKENDIP}}/api/auth/logout
+
+### Kijelentkezés (POST /api/auth/logout) (200 OK)
+# Válasz: { "message": "Sikeres kijelentkezes." }, a tárolt token törlődik
+POST http://{{BACKENDIP}}/api/auth/logout
+Authorization: Bearer {{TOKENSECOND}}
+
+### A kijelentkezés előtti token használata (várhatóan 401 Hiba)
+GET http://{{BACKENDIP}}/api/student/my-bookings
+Authorization: Bearer {{TOKENSECOND}}
+
+### Bejelentkezés a törlendő tanárként (Horváth Péter / password123) (200 OK)
+# Fiók: horvath.peter@example.com, tanar_ID = 3 (csak ebben a szekcióban használt)
+# @name loginDeleteTeacher
+POST http://{{BACKENDIP}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "horvath.peter@example.com",
+  "jelszo": "password123"
+}
+
+### A törlendő tanár tokenje a törlés előtt (GET /api/teacher/lessons) (200 OK)
+GET http://{{BACKENDIP}}/api/teacher/lessons
+Authorization: Bearer {{DELETETEACHERTOKEN}}
+
+### Tanár inaktiválása ADMIN tokennel (DELETE /api/admin/teachers/{{deleteTeacherId}}) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L31 (Admin 4. pont: Töröl egy tanárt megerősítés után)
-DELETE http://{{BACKENDIP}}/api/admin/teachers/{{teacherId}}
+# Horváth Péter órái lemondva állapotba kerülnek, a diákok értesítést kapnak. A válaszban nincs token.
+DELETE http://{{BACKENDIP}}/api/admin/teachers/{{deleteTeacherId}}
 Authorization: Bearer {{ADMINTOKEN}}
+
+### Törölt tanár korábbi tokenjének felhasználása (várhatóan 401 Hiba)
+# Kapcsolódó UserStory: Documents/UserStory.md #L31 (Admin 4. pont: Inaktivált tanár token érvénytelensége)
+GET http://{{BACKENDIP}}/api/teacher/lessons
+Authorization: Bearer {{DELETETEACHERTOKEN}}
 
 ### Inaktivált tanár bejelentkezési kísérlete (várhatóan 401 Hiba)
 # Kapcsolódó UserStory: Documents/UserStory.md #L31 (Admin 4. pont: Inaktivált tanár belépési tiltása)
@@ -816,14 +977,84 @@ POST http://{{BACKENDIP}}/api/auth/login
 Content-Type: application/json
 
 {
-  "email": "kovacs.istvan@example.com",
+  "email": "horvath.peter@example.com",
   "jelszo": "password123"
 }
 
-### Diák inaktiválása ADMIN tokennel (DELETE /api/admin/students/{{studentId}}) (200 OK)
+### Bejelentkezés a törlendő diákként (Papp Júlia / password123) (200 OK)
+# Fiók: papp.julia@example.com, diak_ID = 9 (csak ebben a szekcióban használt, foglalása: 17-es óra)
+# @name loginDeleteStudent
+POST http://{{BACKENDIP}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "papp.julia@example.com",
+  "jelszo": "password123"
+}
+
+### Diák inaktiválása ADMIN tokennel (DELETE /api/admin/students/{{deleteStudentId}}) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L32 (Admin 5. pont: Töröl egy diákot megerősítés után)
-DELETE http://{{BACKENDIP}}/api/admin/students/{{studentId}}
+# A 17-es óra újra szabad lesz, a tanár értesítést kap. A válaszban nincs token.
+DELETE http://{{BACKENDIP}}/api/admin/students/{{deleteStudentId}}
 Authorization: Bearer {{ADMINTOKEN}}
+
+### Admin által törölt diák korábbi tokenjének felhasználása (várhatóan 401 Hiba)
+# Kapcsolódó UserStory: Documents/UserStory.md #L32 (Admin 5. pont: Inaktivált diák token érvénytelensége)
+GET http://{{BACKENDIP}}/api/student/my-bookings
+Authorization: Bearer {{DELETESTUDENTTOKEN}}
+
+### Bejelentkezés a profilját törlő diákként (Juhász Lili / password123) (200 OK)
+# Fiók: juhasz.lili@example.com (csak ebben a szekcióban használt, foglalása: 19-es óra)
+# @name loginSelfDeleteStudent
+POST http://{{BACKENDIP}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "juhasz.lili@example.com",
+  "jelszo": "password123"
+}
+
+### Saját profil törlése DIÁK tokennel (DELETE /api/student/profile) (200 OK)
+# Kapcsolódó UserStory: Documents/UserStory.md #L10 (Diák 8. pont: Törli a saját profilját megerősítés után)
+# A 19-es óra újra szabad lesz, a tanár értesítést kap. A válaszban nincs token.
+DELETE http://{{BACKENDIP}}/api/student/profile
+Authorization: Bearer {{SELFDELETESTUDENTTOKEN}}
+
+### Törölt diák korábbi tokenjének felhasználása (várhatóan 401 Hiba)
+# Kapcsolódó UserStory: Documents/UserStory.md #L10 (Diák 8. pont: Inaktivált diák token érvénytelensége)
+GET http://{{BACKENDIP}}/api/student/my-bookings
+Authorization: Bearer {{SELFDELETESTUDENTTOKEN}}
+
+### Inaktivált diák bejelentkezési kísérlete (várhatóan 401 Hiba)
+# Kapcsolódó UserStory: Documents/UserStory.md #L10 (Diák 8. pont: Inaktivált diák belépési tiltása)
+POST http://{{BACKENDIP}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "juhasz.lili@example.com",
+  "jelszo": "password123"
+}
+
+### Regisztráció egy inaktivált diák e-mail címével (várhatóan 400 Hiba)
+# Kapcsolódó UserStory: Documents/UserStory.md #L10, #L39 (A törölt fiók e-mail címe foglalt marad)
+POST http://{{BACKENDIP}}/api/auth/register
+Content-Type: application/json
+
+{
+  "nev": "Juhász Lili",
+  "email": "juhasz.lili@example.com",
+  "jelszo": "ujjelszo123"
+}
+
+### Bejelentkezés az inaktivált diák fiókjával az új jelszóval (várhatóan 401 Hiba)
+# A sikertelen újraregisztráció után sem lehet belépni, a régi fiók nem éled újra
+POST http://{{BACKENDIP}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "juhasz.lili@example.com",
+  "jelszo": "ujjelszo123"
+}
 
 ### Inaktivált tanárok lekérdezése ADMIN tokennel (GET /api/admin/teachers?includeDeleted=true) (200 OK)
 # Kapcsolódó UserStory: Documents/UserStory.md #L30, #L31 (Admin 3. és 4. pont: Inaktív tanárok listázása)

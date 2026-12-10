@@ -4,7 +4,14 @@ const studentRepository = require('../repositories/student.repository');
 const teacherRepository = require('../repositories/teacher.repository');
 const adminRepository = require('../repositories/admin.repository');
 
-// Token ellenorzese es felhasznalo letezesenek/aktivitasanak vizsgalata
+// Szerepkoronkent a repository es a token oszlop neve
+const TOKEN_SOURCES = {
+  student: { repository: studentRepository, tokenField: 'diak_token' },
+  teacher: { repository: teacherRepository, tokenField: 'tanar_token' },
+  admin: { repository: adminRepository, tokenField: 'admin_token' }
+};
+
+// Token ellenorzese: alairas, felhasznalo letezese/aktivitasa es a tarolt tokennel valo egyezes
 const verifyToken = async (req, res, next) => {
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.split(' ')[1];
@@ -17,27 +24,29 @@ const verifyToken = async (req, res, next) => {
     const decoded = jwt.verify(token, JWT_SECRET);
     const { id, role } = decoded;
 
-    let user = null;
-    if (role === 'student') {
-      user = await studentRepository.findById(id);
-      if (!user || user.deleted === 1) {
-        return res.status(401).json({ error: 'Ervenytelen vagy torolt diak fiok!' });
-      }
-    } else if (role === 'teacher') {
-      user = await teacherRepository.findById(id);
-      if (!user || user.deleted === 1) {
-        return res.status(401).json({ error: 'Ervenytelen vagy torolt tanar fiok!' });
-      }
-    } else if (role === 'admin') {
-      user = await adminRepository.findById(id);
-      if (!user) {
-        return res.status(401).json({ error: 'Ervenytelen admin fiok!' });
-      }
-    } else {
+    const source = TOKEN_SOURCES[role];
+    if (!source) {
       return res.status(401).json({ error: 'Ismeretlen szerepkor!' });
     }
 
-    req.user = { id, role, rawUser: user };
+    // Felhasznalo betoltese a tarolt tokennel egyutt (jelszo hash nelkul)
+    const user = await source.repository.findByIdWithToken(id);
+    if (!user) {
+      return res.status(401).json({ error: 'Ervenytelen vagy lejart token!' });
+    }
+
+    const plainUser = user.get({ plain: true });
+    const storedToken = plainUser[source.tokenField];
+
+    // Torolt fiok, nincs tarolt token, vagy nem pontosan a tarolt token jott
+    if (plainUser.deleted === 1 || !storedToken || storedToken !== token) {
+      return res.status(401).json({ error: 'Ervenytelen vagy lejart token!' });
+    }
+
+    // A rawUser nem tartalmazhatja a tokent
+    delete plainUser[source.tokenField];
+
+    req.user = { id, role, rawUser: plainUser };
     next();
   } catch (err) {
     return res.status(401).json({ error: 'Ervenytelen vagy lejart token!' });
