@@ -83,12 +83,10 @@ onMounted(() => {
     </div>
 
     <div v-if="successMessage" class="alert alert-success">
-      <span>✅</span>
       <span>{{ successMessage }}</span>
     </div>
 
     <div v-if="errorMessage" class="alert alert-danger">
-      <span>⚠️</span>
       <span>{{ errorMessage }}</span>
     </div>
 
@@ -96,7 +94,6 @@ onMounted(() => {
 
     <EmptyState
       v-else-if="students.length === 0"
-      icon="🧑‍🎓"
       title="Nincsenek diákok a rendszerben"
       description="Amint diákok regisztrálnak a felületen, itt fognak megjelenni."
     />
@@ -123,7 +120,7 @@ onMounted(() => {
               <td><strong>#{{ student.diak_ID }}</strong></td>
               <td>
                 <div class="user-cell">
-                  <span class="user-avatar">🧑‍🎓</span>
+                  <span class="user-avatar">{{ (student.diak_nev || '?').trim().charAt(0).toUpperCase() }}</span>
                   <span>{{ student.diak_nev }}</span>
                 </div>
               </td>
@@ -200,7 +197,17 @@ onMounted(() => {
 }
 
 .user-avatar {
-  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: var(--color-coral-light);
+  color: var(--color-coral);
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
 }
 
 .badge-active {

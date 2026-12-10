@@ -118,21 +118,18 @@ onMounted(() => {
     <LoadingSpinner v-if="isLoadingStats" text="Adatok frissítése..." />
     <div v-else class="grid-3 stats-grid">
       <div class="card admin-stat-card">
-        <div class="stat-icon">👨‍🏫</div>
         <div class="stat-number">{{ stats.teacherCount }}</div>
         <div class="stat-title">Aktív Tanár</div>
         <router-link to="/admin/teachers" class="stat-link">Tanárok kezelése →</router-link>
       </div>
 
       <div class="card admin-stat-card">
-        <div class="stat-icon">🧑‍🎓</div>
         <div class="stat-number">{{ stats.studentCount }}</div>
         <div class="stat-title">Aktív Diák</div>
         <router-link to="/admin/students" class="stat-link">Diákok kezelése →</router-link>
       </div>
 
       <div class="card admin-stat-card">
-        <div class="stat-icon">📖</div>
         <div class="stat-number">{{ stats.lessonCount }}</div>
         <div class="stat-title">Foglalt & Jóváhagyott Óra</div>
         <router-link to="/admin/lessons" class="stat-link">Órák megtekintése →</router-link>
@@ -142,7 +139,6 @@ onMounted(() => {
     <!-- Tanár létrehozása űrlap -->
     <div class="card create-teacher-card">
       <div class="card-header">
-        <span class="card-icon">➕</span>
         <div>
           <h3>Új Tanár Fiók Létrehozása</h3>
           <p class="card-sub">Tanárok csak adminisztrátor által hozhatók létre a rendszerben</p>
@@ -150,12 +146,10 @@ onMounted(() => {
       </div>
 
       <div v-if="formSuccess" class="alert alert-success">
-        <span>✅</span>
         <span>{{ formSuccess }}</span>
       </div>
 
       <div v-if="formError" class="alert alert-danger">
-        <span>⚠️</span>
         <span>{{ formError }}</span>
       </div>
 
@@ -231,11 +225,6 @@ onMounted(() => {
   padding: 26px 20px;
 }
 
-.stat-icon {
-  font-size: 32px;
-  margin-bottom: 8px;
-}
-
 .stat-number {
   font-size: 36px;
   font-weight: 800;
@@ -268,12 +257,7 @@ onMounted(() => {
 .card-header {
   display: flex;
   align-items: center;
-  gap: 14px;
   margin-bottom: 20px;
-}
-
-.card-icon {
-  font-size: 28px;
 }
 
 .card-header h3 {

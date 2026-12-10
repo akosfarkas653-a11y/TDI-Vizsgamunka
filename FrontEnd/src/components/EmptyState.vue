@@ -2,7 +2,7 @@
 defineProps({
   icon: {
     type: String,
-    default: '📂'
+    default: ''
   },
   title: {
     type: String,
@@ -17,7 +17,7 @@ defineProps({
 
 <template>
   <div class="empty-state card">
-    <span class="empty-state__icon">{{ icon }}</span>
+    <span v-if="icon" class="empty-state__icon">{{ icon }}</span>
     <h3 class="empty-state__title">{{ title }}</h3>
     <p v-if="description" class="empty-state__desc">{{ description }}</p>
     <div v-if="$slots.default" class="empty-state__action">

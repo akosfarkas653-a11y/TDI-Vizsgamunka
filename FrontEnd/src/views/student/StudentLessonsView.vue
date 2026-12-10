@@ -95,12 +95,10 @@ onMounted(() => {
 
     <!-- Értesítő üzenetek -->
     <div v-if="successMessage" class="alert alert-success">
-      <span>✅</span>
       <span>{{ successMessage }}</span>
     </div>
 
     <div v-if="errorMessage" class="alert alert-danger">
-      <span>⚠️</span>
       <span>{{ errorMessage }}</span>
     </div>
 
@@ -131,7 +129,7 @@ onMounted(() => {
 
         <div class="filter-actions">
           <button type="submit" class="btn btn-primary" :disabled="isLoading">
-            🔍 Keresés
+            Keresés
           </button>
           <button
             type="button"
@@ -150,7 +148,6 @@ onMounted(() => {
 
     <EmptyState
       v-else-if="lessons.length === 0"
-      icon="📅"
       title="Nincs elérhető szabad óra"
       description="A megadott feltételekkel jelenleg nincs szabad óra. Próbálj meg más tantárgyra vagy tanárra keresni!"
     >

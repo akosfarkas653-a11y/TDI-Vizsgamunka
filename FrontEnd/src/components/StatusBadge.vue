@@ -19,15 +19,15 @@ const statusId = computed(() => {
 const config = computed(() => {
   switch (statusId.value) {
     case 0:
-      return { label: 'Szabad', className: 'status-badge--free', icon: '🟢' };
+      return { label: 'Szabad', className: 'status-badge--free' };
     case 1:
-      return { label: 'Függőben', className: 'status-badge--pending', icon: '🟡' };
+      return { label: 'Függőben', className: 'status-badge--pending' };
     case 2:
-      return { label: 'Jóváhagyva', className: 'status-badge--approved', icon: '🔵' };
+      return { label: 'Jóváhagyva', className: 'status-badge--approved' };
     case 3:
-      return { label: 'Lemondva', className: 'status-badge--cancelled', icon: '🔴' };
+      return { label: 'Lemondva', className: 'status-badge--cancelled' };
     default:
-      return { label: 'Ismeretlen', className: 'status-badge--unknown', icon: '⚪' };
+      return { label: 'Ismeretlen', className: 'status-badge--unknown' };
   }
 });
 </script>

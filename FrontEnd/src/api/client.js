@@ -34,7 +34,8 @@ apiClient.interceptors.response.use(
     if (error.response && error.response.status === 401) {
       const isLoginRequest = error.config && error.config.url && error.config.url.includes('/auth/login');
       if (!isLoginRequest && authStore.token) {
-        authStore.logout();
+        // Csak helyi munkamenet törlése, hogy ne induljon újabb hívás hibás tokennel
+        authStore.clearSession();
         router.push({ name: 'login', query: { expired: '1' } });
       }
     }

@@ -1,12 +1,20 @@
 <script setup>
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
+import { useNotificationStore } from '@/stores/notifications';
 import { studentApi } from '@/api/student.api';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 
 const router = useRouter();
 const authStore = useAuthStore();
+const notificationStore = useNotificationStore();
+
+// Név kezdőbetűje az avatarhoz
+const userInitial = computed(() => {
+  const name = (authStore.userName || '').trim();
+  return name ? name.charAt(0).toUpperCase() : '?';
+});
 
 const isDeleteModalOpen = ref(false);
 const isDeleting = ref(false);
@@ -26,8 +34,9 @@ async function confirmDeleteProfile() {
     errorMessage.value = '';
     await studentApi.deleteProfile();
     
-    // Kijelentkeztetés és átirányítás
-    authStore.logout();
+    // Csak helyi munkamenet törlése (a szerver már törölte a tokent)
+    authStore.clearSession();
+    notificationStore.clear();
     router.push({
       name: 'landing',
       query: { message: 'A fiókod sikeresen törlésre (inaktiválásra) került.' }
@@ -51,7 +60,6 @@ async function confirmDeleteProfile() {
     </div>
 
     <div v-if="errorMessage" class="alert alert-danger">
-      <span>⚠️</span>
       <span>{{ errorMessage }}</span>
     </div>
 
@@ -59,7 +67,7 @@ async function confirmDeleteProfile() {
       <!-- Személyes adatok kártya -->
       <div class="card profile-card">
         <div class="profile-header">
-          <div class="profile-avatar">🧑‍🎓</div>
+          <div class="profile-avatar">{{ userInitial }}</div>
           <div>
             <h3 class="profile-name">{{ authStore.userName }}</h3>
             <span class="profile-badge">Diák</span>
@@ -88,7 +96,7 @@ async function confirmDeleteProfile() {
         </div>
 
         <button class="btn btn-danger" @click="openDeleteModal">
-          🗑️ Saját profil törlése
+          Saját profil törlése
         </button>
       </div>
     </div>
@@ -130,7 +138,9 @@ async function confirmDeleteProfile() {
 }
 
 .profile-avatar {
-  font-size: 40px;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--color-coral);
   width: 64px;
   height: 64px;
   background-color: var(--color-coral-light);

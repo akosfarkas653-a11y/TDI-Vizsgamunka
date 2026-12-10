@@ -6,9 +6,9 @@ export const teacherApi = {
     return apiClient.post('/teacher/lessons', data);
   },
 
-  // Tanár saját órái
-  getLessons() {
-    return apiClient.get('/teacher/lessons');
+  // Tanár saját órái (opcionális szűrőkkel és rendezéssel)
+  getLessons(params = {}) {
+    return apiClient.get('/teacher/lessons', { params });
   },
 
   // Foglalt óra jóváhagyása
@@ -24,5 +24,10 @@ export const teacherApi = {
   // Tanári statisztika lekérdezése
   getStats() {
     return apiClient.get('/teacher/stats');
+  },
+
+  // Havi bontású éves statisztika lekérdezése
+  getMonthlyStats(year) {
+    return apiClient.get('/teacher/stats/monthly', { params: { year } });
   }
 };

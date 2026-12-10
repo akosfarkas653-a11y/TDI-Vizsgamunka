@@ -89,7 +89,7 @@ async function handleRegister() {
   <div class="auth-page">
     <div class="auth-card card">
       <div class="auth-header">
-        <span class="auth-logo">🧑‍🎓</span>
+        <span class="auth-logo">T</span>
         <h2 class="auth-title">Diák Regisztráció</h2>
         <p class="auth-subtitle">Hozz létre új diák fiókot az időpontok foglalásához</p>
       </div>
@@ -201,9 +201,17 @@ async function handleRegister() {
 }
 
 .auth-logo {
-  font-size: 38px;
-  display: inline-block;
-  margin-bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background-color: var(--color-coral);
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 800;
+  margin-bottom: 12px;
 }
 
 .auth-title {

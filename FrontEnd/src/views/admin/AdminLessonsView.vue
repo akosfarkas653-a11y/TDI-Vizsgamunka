@@ -58,12 +58,11 @@ onMounted(() => {
         <p class="page-subtitle">A rendszerben lévő összes aktív foglalás listája</p>
       </div>
       <button class="btn btn-secondary btn-sm" :disabled="isLoading" @click="loadLessons">
-        🔄 Frissítés
+        Frissítés
       </button>
     </div>
 
     <div v-if="errorMessage" class="alert alert-danger">
-      <span>⚠️</span>
       <span>{{ errorMessage }}</span>
     </div>
 
@@ -96,7 +95,6 @@ onMounted(() => {
 
     <EmptyState
       v-else-if="filteredLessons.length === 0"
-      icon="📖"
       title="Nincs megjeleníthető foglalt óra"
       description="Jelenleg nincs a keresésnek megfelelő függőben lévő vagy jóváhagyott óra a rendszerben."
     />

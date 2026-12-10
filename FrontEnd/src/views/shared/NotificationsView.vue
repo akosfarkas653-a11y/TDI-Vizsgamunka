@@ -32,7 +32,7 @@ async function handleMarkAsRead(notifId) {
         :disabled="notificationStore.isLoading"
         @click="notificationStore.fetchNotifications()"
       >
-        🔄 Frissítés
+        Frissítés
       </button>
     </div>
 
@@ -40,7 +40,6 @@ async function handleMarkAsRead(notifId) {
 
     <EmptyState
       v-else-if="notificationStore.notifications.length === 0"
-      icon="🔔"
       title="Nincsenek értesítéseid"
       description="Amint egy diák foglal vagy lemond egy órát, vagy a tanár módosítja a foglalásodat, itt azonnal értesítést kapsz róla."
     />
@@ -53,10 +52,7 @@ async function handleMarkAsRead(notifId) {
         :class="{ 'notif-card--unread': !notif.olvasott }"
       >
         <div class="notif-content">
-          <div class="notif-badge-indicator">
-            <span v-if="!notif.olvasott" class="unread-dot" title="Új értesítés"></span>
-            <span class="notif-icon">📬</span>
-          </div>
+          <span v-if="!notif.olvasott" class="unread-dot" title="Új értesítés"></span>
           <div class="notif-text-area">
             <p class="notif-text">{{ notif.szoveg }}</p>
             <span class="notif-time">{{ formatHungarianDateTime(notif.createdAt) }}</span>
@@ -107,25 +103,12 @@ async function handleMarkAsRead(notifId) {
   flex: 1;
 }
 
-.notif-badge-indicator {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
 .unread-dot {
-  position: absolute;
-  top: -2px;
-  right: -2px;
   width: 9px;
   height: 9px;
   background-color: var(--color-coral);
   border-radius: 50%;
-  border: 2px solid #ffffff;
-}
-
-.notif-icon {
-  font-size: 24px;
+  flex-shrink: 0;
 }
 
 .notif-text-area {

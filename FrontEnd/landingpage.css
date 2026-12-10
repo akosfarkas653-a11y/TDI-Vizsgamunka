@@ -28,6 +28,20 @@ body {
     color: #1a1a1a;
 }
 
+.logo-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background-color: #ff6b5b;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1;
+}
+
 .nav-links {
     display: flex;
     gap: 30px;

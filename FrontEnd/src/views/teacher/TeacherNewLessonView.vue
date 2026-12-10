@@ -83,7 +83,6 @@ async function handleCreateLesson() {
     </div>
 
     <div v-if="successMessage" class="alert alert-success">
-      <span>✅</span>
       <div>
         <p>{{ successMessage }}</p>
         <div style="margin-top: 8px;">
@@ -95,7 +94,6 @@ async function handleCreateLesson() {
     </div>
 
     <div v-if="errorMessage" class="alert alert-danger">
-      <span>⚠️</span>
       <span>{{ errorMessage }}</span>
     </div>
 

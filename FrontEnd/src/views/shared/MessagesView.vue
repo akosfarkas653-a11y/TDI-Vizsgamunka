@@ -89,9 +89,9 @@ onMounted(() => {
             <span v-if="lesson" class="subject-tag">: {{ lesson.tantargy }}</span>
           </h1>
           <p v-if="lesson" class="page-subtitle">
-            <span>📅 {{ formatHungarianDateTime(lesson.ora_TIME) }}</span>
+            <span>Időpont: {{ formatHungarianDateTime(lesson.ora_TIME) }}</span>
             <span class="partner-info">
-              👤 Beszélgetőtárs: <strong>{{ lesson.partner_nev || '-' }}</strong>
+              Beszélgetőtárs: <strong>{{ lesson.partner_nev || '-' }}</strong>
             </span>
           </p>
         </div>
@@ -101,13 +101,12 @@ onMounted(() => {
         :disabled="isLoading"
         @click="loadThread"
       >
-        🔄 Frissítés
+        Frissítés
       </button>
     </div>
 
     <!-- Hibaüzenet -->
     <div v-if="errorMessage" class="alert alert-danger">
-      <span>⚠️</span>
       <span>{{ errorMessage }}</span>
     </div>
 
@@ -118,7 +117,6 @@ onMounted(() => {
       <!-- Üzenetek listája -->
       <div v-if="messages.length === 0" class="empty-messages-wrapper">
         <EmptyState
-          icon="💬"
           title="Még nincs üzenet. Írj elsőként!"
           description="Ezen a felületen egyeztethettek az órával kapcsolatos részletekről."
         />
@@ -144,7 +142,6 @@ onMounted(() => {
       <!-- Űrlap terület -->
       <div class="message-form-area">
         <div v-if="lesson && !canSendMessage" class="alert alert-warning lesson-closed-alert">
-          <span>⚠️</span>
           <span>Ehhez az órához már nem küldhető üzenet.</span>
         </div>
 

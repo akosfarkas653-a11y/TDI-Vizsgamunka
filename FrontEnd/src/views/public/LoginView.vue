@@ -79,7 +79,7 @@ function fillCredentials(identifier, pass) {
   <div class="auth-page">
     <div class="auth-card card">
       <div class="auth-header">
-        <span class="auth-logo">📚</span>
+        <span class="auth-logo">T</span>
         <h2 class="auth-title">Bejelentkezés</h2>
         <p class="auth-subtitle">Lépj be diák, tanár vagy adminisztrátori fiókodba</p>
       </div>
@@ -131,28 +131,28 @@ function fillCredentials(identifier, pass) {
 
       <!-- Gyors belépés tesztadatokkal (megkönnyíti a kipróbálást) -->
       <div class="quick-demo-box">
-        <span class="quick-title">⚡ Gyors tesztkitöltés (adatbázis tesztfiókok):</span>
+        <span class="quick-title">Gyors tesztkitöltés (adatbázis tesztfiókok):</span>
         <div class="quick-buttons">
           <button
             type="button"
             class="btn btn-sm btn-secondary"
             @click="fillCredentials('nagy.anna@example.com', 'password123')"
           >
-            🧑‍🎓 Diák
+            Diák
           </button>
           <button
             type="button"
             class="btn btn-sm btn-secondary"
             @click="fillCredentials('kovacs.istvan@example.com', 'password123')"
           >
-            👨‍🏫 Tanár
+            Tanár
           </button>
           <button
             type="button"
             class="btn btn-sm btn-secondary"
             @click="fillCredentials('admin', 'admin')"
           >
-            🛡️ Admin
+            Admin
           </button>
         </div>
       </div>
@@ -182,9 +182,17 @@ function fillCredentials(identifier, pass) {
 }
 
 .auth-logo {
-  font-size: 38px;
-  display: inline-block;
-  margin-bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background-color: var(--color-coral);
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 800;
+  margin-bottom: 12px;
 }
 
 .auth-title {

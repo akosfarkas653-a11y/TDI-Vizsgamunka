@@ -54,10 +54,6 @@ onUnmounted(() => {
     <div v-if="isOpen" class="modal-backdrop" @click.self="!isLoading && emit('cancel')">
       <div class="modal-card">
         <div class="modal-header">
-          <div class="modal-icon" :class="{ 'modal-icon--danger': isDanger }">
-            <span v-if="isDanger">⚠️</span>
-            <span v-else>❓</span>
-          </div>
           <h3 class="modal-title">{{ title }}</h3>
         </div>
 
@@ -117,24 +113,7 @@ onUnmounted(() => {
 .modal-header {
   display: flex;
   align-items: center;
-  gap: 14px;
   margin-bottom: 12px;
-}
-
-.modal-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background-color: #fef3c7;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 18px;
-  flex-shrink: 0;
-}
-
-.modal-icon--danger {
-  background-color: #fee2e2;
 }
 
 .modal-title {

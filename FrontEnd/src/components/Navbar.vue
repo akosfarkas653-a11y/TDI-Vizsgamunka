@@ -32,8 +32,8 @@ function toggleMobileMenu() {
   isMobileMenuOpen.value = !isMobileMenuOpen.value;
 }
 
-function handleLogout() {
-  authStore.logout();
+async function handleLogout() {
+  await authStore.logout();
   notificationStore.clear();
   isMobileMenuOpen.value = false;
   router.push({ name: 'landing' });
@@ -50,7 +50,7 @@ watch(
 <template>
   <header class="navbar">
     <div class="logo">
-      <span class="logo-icon">📚</span>
+      <span class="logo-mark">T</span>
       <strong>TDI</strong>
     </div>
 
@@ -162,8 +162,18 @@ watch(
   text-decoration: none;
 }
 
-.logo-icon {
-  font-size: 20px;
+.logo-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background-color: #ff6b5b;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
 }
 
 .nav-links {

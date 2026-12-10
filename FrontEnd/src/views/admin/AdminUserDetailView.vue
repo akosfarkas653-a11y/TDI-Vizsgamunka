@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { adminApi } from '@/api/admin.api';
 import StatusBadge from '@/components/StatusBadge.vue';
 import LoadingSpinner from '@/components/LoadingSpinner.vue';
@@ -22,6 +22,13 @@ const isLoading = ref(false);
 const errorMessage = ref('');
 
 const isTeacher = props.type === 'teacher';
+
+// Felhasználó nevének kezdőbetűje az avatarhoz
+const userInitial = computed(() => {
+  const name = isTeacher ? overview.value?.teacher?.tanar_nev : overview.value?.student?.diak_nev;
+  const trimmed = (name || '').trim();
+  return trimmed ? trimmed.charAt(0).toUpperCase() : '?';
+});
 
 async function loadOverview() {
   try {
@@ -63,7 +70,6 @@ onMounted(() => {
     </div>
 
     <div v-if="errorMessage" class="alert alert-danger">
-      <span>⚠️</span>
       <span>{{ errorMessage }}</span>
     </div>
 
@@ -73,7 +79,7 @@ onMounted(() => {
       <!-- Felhasználó alap adatai -->
       <div class="card user-info-card">
         <div class="user-avatar-lg">
-          {{ isTeacher ? '👨‍🏫' : '🧑‍🎓' }}
+          {{ userInitial }}
         </div>
         <div class="user-meta">
           <h2>{{ isTeacher ? overview.teacher?.tanar_nev : overview.student?.diak_nev }}</h2>
@@ -127,7 +133,6 @@ onMounted(() => {
 
         <EmptyState
           v-if="!overview.lessons || overview.lessons.length === 0"
-          icon="📂"
           title="Nincsenek órák rögzítve ennél a felhasználónál"
         />
 
@@ -186,7 +191,9 @@ onMounted(() => {
 }
 
 .user-avatar-lg {
-  font-size: 48px;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--color-coral);
   width: 72px;
   height: 72px;
   border-radius: 50%;

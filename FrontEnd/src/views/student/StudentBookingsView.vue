@@ -46,13 +46,16 @@ async function confirmCancelBooking() {
   try {
     isCancelLoading.value = true;
     errorMessage.value = '';
+    successMessage.value = '';
     await studentApi.cancelBooking(lessonToCancel.value.ora_ID);
-    
+
     successMessage.value = `A foglalásod a következő órára sikeresen lemondva: ${lessonToCancel.value.tantargy} (${formatHungarianDateTime(lessonToCancel.value.ora_TIME)}). A tanár értesítést kapott.`;
     closeCancelModal();
     await loadBookings();
   } catch (err) {
     errorMessage.value = err.message || 'Hiba történt a lemondás során';
+    // Hiba esetén is bezárjuk a modalt, hogy a hibaüzenet látható legyen
+    closeCancelModal();
   } finally {
     isCancelLoading.value = false;
   }
@@ -76,12 +79,10 @@ onMounted(() => {
     </div>
 
     <div v-if="successMessage" class="alert alert-success">
-      <span>✅</span>
       <span>{{ successMessage }}</span>
     </div>
 
     <div v-if="errorMessage" class="alert alert-danger">
-      <span>⚠️</span>
       <span>{{ errorMessage }}</span>
     </div>
 
@@ -89,7 +90,6 @@ onMounted(() => {
 
     <EmptyState
       v-else-if="bookings.length === 0"
-      icon="📚"
       title="Még nincs lefoglalt órád"
       description="Nézd meg a szabad órákat, és válassz számodra megfelelő tanárt és tantárgyat!"
     >
@@ -112,7 +112,7 @@ onMounted(() => {
               :to="{ name: 'student-messages', params: { lessonId: booking.ora_ID } }"
               class="btn btn-outline-primary btn-sm btn-action-btn"
             >
-              💬 Üzenetek
+              Üzenetek
             </router-link>
             <button
               class="btn btn-outline-danger btn-sm btn-action-btn"

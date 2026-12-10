@@ -9,5 +9,10 @@ export const authApi = {
   // Bejelentkezés { email, jelszo }
   login(data) {
     return apiClient.post('/auth/login', data);
+  },
+
+  // Kijelentkezés (szerveroldali token törlése)
+  logout() {
+    return apiClient.post('/auth/logout');
   }
 };

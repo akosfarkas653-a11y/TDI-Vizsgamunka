@@ -32,12 +32,12 @@ const formattedTime = computed(() => {
 
     <div class="lesson-card__details">
       <div class="detail-item">
-        <span class="detail-icon">📅</span>
-        <span class="detail-text">{{ formattedTime }}</span>
+        <span class="detail-text">
+          <strong>Időpont:</strong> {{ formattedTime }}
+        </span>
       </div>
 
       <div v-if="showTeacher && lesson.Teacher" class="detail-item">
-        <span class="detail-icon">👨‍🏫</span>
         <span class="detail-text">
           <strong>Tanár:</strong> {{ lesson.Teacher.tanar_nev }}
           <span class="detail-subtext">({{ lesson.Teacher.tanar_email }})</span>
@@ -45,7 +45,6 @@ const formattedTime = computed(() => {
       </div>
 
       <div v-if="showStudent && lesson.Student" class="detail-item">
-        <span class="detail-icon">🧑‍🎓</span>
         <span class="detail-text">
           <strong>Diák:</strong> {{ lesson.Student.diak_nev }}
           <span class="detail-subtext">({{ lesson.Student.diak_email }})</span>
@@ -91,15 +90,8 @@ const formattedTime = computed(() => {
 .detail-item {
   display: flex;
   align-items: center;
-  gap: 10px;
   font-size: 14px;
   color: var(--color-text-muted);
-}
-
-.detail-icon {
-  font-size: 16px;
-  width: 20px;
-  text-align: center;
 }
 
 .detail-subtext {

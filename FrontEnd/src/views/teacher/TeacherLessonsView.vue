@@ -13,6 +13,11 @@ const isActionLoading = ref(false);
 const errorMessage = ref('');
 const successMessage = ref('');
 
+// Szűrő és rendezési mezők
+const filterStudent = ref('');
+const filterSubject = ref('');
+const filterSort = ref('asc');
+
 // Szűrő tab (all, pending, approved, free, cancelled)
 const activeTab = ref('all');
 
@@ -21,17 +26,43 @@ const isConfirmModalOpen = ref(false);
 const modalActionType = ref('approve'); // 'approve' | 'cancel'
 const activeLesson = ref(null);
 
+// Csak a kitöltött szűrőparamétereket küldjük el a szervernek
+function buildQueryParams() {
+  const params = {};
+  if (filterStudent.value.trim()) {
+    params.student = filterStudent.value.trim();
+  }
+  if (filterSubject.value.trim()) {
+    params.subject = filterSubject.value.trim();
+  }
+  if (filterSort.value) {
+    params.sort = filterSort.value;
+  }
+  return params;
+}
+
 async function loadLessons() {
   try {
     isLoading.value = true;
     errorMessage.value = '';
-    const res = await teacherApi.getLessons();
+    const res = await teacherApi.getLessons(buildQueryParams());
     lessons.value = Array.isArray(res.data) ? res.data : [];
   } catch (err) {
     errorMessage.value = err.message || 'Nem sikerült betölteni a tanári órákat';
   } finally {
     isLoading.value = false;
   }
+}
+
+function handleFilterSubmit() {
+  loadLessons();
+}
+
+function handleFilterClear() {
+  filterStudent.value = '';
+  filterSubject.value = '';
+  filterSort.value = 'asc';
+  loadLessons();
 }
 
 const filteredLessons = computed(() => {
@@ -66,6 +97,7 @@ async function handleConfirmAction() {
   try {
     isActionLoading.value = true;
     errorMessage.value = '';
+    successMessage.value = '';
 
     if (modalActionType.value === 'approve') {
       await teacherApi.approveLesson(activeLesson.value.ora_ID);
@@ -79,6 +111,8 @@ async function handleConfirmAction() {
     await loadLessons();
   } catch (err) {
     errorMessage.value = err.message || 'Művelet sikertelen';
+    // Hiba esetén is bezárjuk a modalt, hogy a hibaüzenet látható legyen
+    closeModal();
   } finally {
     isActionLoading.value = false;
   }
@@ -103,13 +137,60 @@ onMounted(() => {
 
     <!-- Értesítések -->
     <div v-if="successMessage" class="alert alert-success">
-      <span>✅</span>
       <span>{{ successMessage }}</span>
     </div>
 
     <div v-if="errorMessage" class="alert alert-danger">
-      <span>⚠️</span>
       <span>{{ errorMessage }}</span>
+    </div>
+
+    <!-- Szűrő és rendezés doboz -->
+    <div class="card filter-card">
+      <form @submit.prevent="handleFilterSubmit" class="filter-form">
+        <div class="form-group filter-group">
+          <label for="teacher-filter-student">Diák neve</label>
+          <input
+            id="teacher-filter-student"
+            v-model="filterStudent"
+            type="text"
+            class="form-control"
+            placeholder="Pl. Nagy Anna..."
+          />
+        </div>
+
+        <div class="form-group filter-group">
+          <label for="teacher-filter-subject">Tantárgy</label>
+          <input
+            id="teacher-filter-subject"
+            v-model="filterSubject"
+            type="text"
+            class="form-control"
+            placeholder="Pl. Matematika..."
+          />
+        </div>
+
+        <div class="form-group filter-group">
+          <label for="teacher-filter-sort">Rendezés</label>
+          <select id="teacher-filter-sort" v-model="filterSort" class="form-control">
+            <option value="asc">Legkorábbi elöl</option>
+            <option value="desc">Legkésőbbi elöl</option>
+          </select>
+        </div>
+
+        <div class="filter-actions">
+          <button type="submit" class="btn btn-primary" :disabled="isLoading">
+            Szűrés
+          </button>
+          <button
+            type="button"
+            class="btn btn-secondary"
+            :disabled="isLoading"
+            @click="handleFilterClear"
+          >
+            Törlés
+          </button>
+        </div>
+      </form>
     </div>
 
     <!-- Szűrő fülek -->
@@ -155,7 +236,6 @@ onMounted(() => {
 
     <EmptyState
       v-else-if="filteredLessons.length === 0"
-      icon="📅"
       title="Nincs megjeleníthető óra"
       description="Ebben a kategóriában jelenleg nincs egyetlen óra sem."
     >
@@ -178,7 +258,7 @@ onMounted(() => {
             :to="{ name: 'teacher-messages', params: { lessonId: lesson.ora_ID } }"
             class="btn btn-outline-primary btn-sm btn-action-full"
           >
-            💬 Üzenetek
+            Üzenetek
           </router-link>
 
           <!-- Ha függőben van (1): Jóváhagyás és Lemondás -->
@@ -193,7 +273,7 @@ onMounted(() => {
               class="btn btn-outline-danger btn-sm btn-action-half"
               @click="openCancelModal(lesson)"
             >
-              ✕ Lemondás
+              Lemondás
             </button>
           </template>
 
@@ -236,6 +316,29 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.filter-card {
+  margin-bottom: 24px;
+  background-color: #ffffff;
+}
+
+.filter-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-end;
+}
+
+.filter-group {
+  flex: 1;
+  min-width: 180px;
+  margin-bottom: 0;
+}
+
+.filter-actions {
+  display: flex;
+  gap: 10px;
+}
+
 .tabs-bar {
   display: flex;
   gap: 10px;

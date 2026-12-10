@@ -26,13 +26,13 @@ export const useAuthStore = defineStore('auth', () => {
   async function login(credentials) {
     const response = await authApi.login(credentials);
     const data = response.data;
-    
+
     token.value = data.token;
     user.value = data.user;
-    
+
     localStorage.setItem('tdi_token', data.token);
     localStorage.setItem('tdi_user', JSON.stringify(data.user));
-    
+
     return data;
   }
 
@@ -41,11 +41,25 @@ export const useAuthStore = defineStore('auth', () => {
     return response.data;
   }
 
-  function logout() {
+  // Csak helyi munkamenet törlése (nincs szerver hívás)
+  function clearSession() {
     token.value = null;
     user.value = null;
     localStorage.removeItem('tdi_token');
     localStorage.removeItem('tdi_user');
+  }
+
+  // Teljes kijelentkezés: szerver értesítése, majd helyi törlés
+  async function logout() {
+    try {
+      if (token.value) {
+        await authApi.logout();
+      }
+    } catch (_) {
+      // Hiba esetén is töröljük a helyi munkamenetet
+    } finally {
+      clearSession();
+    }
   }
 
   return {
@@ -60,6 +74,7 @@ export const useAuthStore = defineStore('auth', () => {
     userEmail,
     login,
     register,
+    clearSession,
     logout
   };
 });
